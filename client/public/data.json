@@ -1,0 +1,312 @@
+[
+    {
+        "id": 1,
+        "name": "Maple Tree",
+        "code": "MAP123",
+        "category": "Trees",
+        "subCategory": "Deciduous Trees",
+        "status": "Available",
+        "size": "Large",
+        "quantity": 50,
+        "price": 200,
+        "originalPrice": "TK. 1200",
+        "label": "310 FLA",
+        "description": "A large and beautiful Maple tree perfect for shading.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Pine Tree",
+        "code": "PIN456",
+        "category": "Trees",
+        "subCategory": "Coniferous Trees",
+        "status": "Available",
+        "size": "Medium",
+        "quantity": 30,
+        "price": 150,
+        "previousPrice": 180,
+        "description": "A tall and sturdy Pine tree, ideal for windbreaks.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 3,
+        "name": "Cherry Blossom",
+        "code": "CHE789",
+        "category": "Trees",
+        "subCategory": "Flowering Trees",
+        "status": "Available",
+        "size": "Medium",
+        "quantity": 20,
+        "price": 300,
+        "previousPrice": 350,
+        "description": "A stunning Cherry Blossom tree with beautiful pink flowers.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 4,
+        "name": "Sunflower",
+        "code": "SUN101",
+        "category": "Flowers",
+        "subCategory": "Annual Flowers",
+        "status": "Available",
+        "size": "Medium",
+        "quantity": 100,
+        "price": 15,
+        "previousPrice": 20,
+        "description": "Bright and cheerful Sunflowers that follow the sun.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 5,
+        "name": "Rose",
+        "code": "ROS202",
+        "category": "Flowers",
+        "subCategory": "Perennial Flowers",
+        "status": "Available",
+        "size": "Medium",
+        "quantity": 75,
+        "price": 25,
+        "previousPrice": 30,
+        "description": "Classic and fragrant roses in various colors.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 6,
+        "name": "Basil",
+        "code": "BAS303",
+        "category": "Herbs",
+        "subCategory": "Culinary Herbs",
+        "status": "Available",
+        "size": "Small",
+        "quantity": 200,
+        "price": 5,
+        "previousPrice": 7,
+        "description": "Fresh Basil, perfect for culinary dishes.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 7,
+        "name": "Lavender",
+        "code": "LAV404",
+        "category": "Flowers",
+        "subCategory": "Perennial Flowers",
+        "status": "Available",
+        "size": "Small",
+        "quantity": 60,
+        "price": 20,
+        "previousPrice": 25,
+        "description": "Fragrant Lavender plants that attract pollinators.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 8,
+        "name": "Spinach",
+        "code": "SPI505",
+        "category": "Vegetables",
+        "subCategory": "Leafy Greens",
+        "status": "Available",
+        "size": "Small",
+        "quantity": 150,
+        "price": 3,
+        "previousPrice": 4,
+        "description": "Nutritious spinach, perfect for salads and cooking.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 9,
+        "name": "Carrot",
+        "code": "CAR606",
+        "category": "Vegetables",
+        "subCategory": "Root Vegetables",
+        "status": "Available",
+        "size": "Medium",
+        "quantity": 80,
+        "price": 2,
+        "previousPrice": 3,
+        "description": "Crunchy carrots, great for snacking or cooking.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 10,
+        "name": "Tulip",
+        "code": "TUL707",
+        "category": "Flowers",
+        "subCategory": "Bulbs",
+        "status": "Available",
+        "size": "Medium",
+        "quantity": 90,
+        "price": 10,
+        "previousPrice": 12,
+        "description": "Colorful tulips that bloom in spring.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 11,
+        "name": "Peach Tree",
+        "code": "PEA808",
+        "category": "Trees",
+        "subCategory": "Fruit Trees",
+        "status": "Available",
+        "size": "Large",
+        "quantity": 40,
+        "price": 250,
+        "previousPrice": 300,
+        "description": "A lovely Peach tree that produces sweet fruit.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 12,
+        "name": "Blueberry Bush",
+        "code": "BLU909",
+        "category": "Fruits",
+        "subCategory": "Berries",
+        "status": "Available",
+        "size": "Medium",
+        "quantity": 25,
+        "price": 35,
+        "previousPrice": 40,
+        "description": "A productive Blueberry bush, perfect for gardens.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 13,
+        "name": "Cucumber",
+        "code": "CUC1001",
+        "category": "Vegetables",
+        "subCategory": "Fruiting Vegetables",
+        "status": "Available",
+        "size": "Medium",
+        "quantity": 100,
+        "price": 4,
+        "previousPrice": 5,
+        "description": "Crisp cucumbers, ideal for salads and sandwiches.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 14,
+        "name": "Hibiscus",
+        "code": "HIB2002",
+        "category": "Flowers",
+        "subCategory": "Tropical Flowers",
+        "status": "Available",
+        "size": "Medium",
+        "quantity": 45,
+        "price": 30,
+        "previousPrice": 35,
+        "description": "Vibrant Hibiscus flowers that add color to any garden.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 15,
+        "name": "Maple Tree",
+        "code": "MAP123",
+        "category": "Trees",
+        "subCategory": "Deciduous Trees",
+        "status": "Available",
+        "size": "Large",
+        "quantity": 50,
+        "price": 200,
+        "originalPrice": "TK. 1200",
+        "label": "310 FLA",
+        "description": "A large and beautiful Maple tree perfect for shading.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 16,
+        "name": "Maple Tree",
+        "code": "MAP123",
+        "category": "Trees",
+        "subCategory": "Deciduous Trees",
+        "status": "Available",
+        "size": "Large",
+        "quantity": 50,
+        "price": 200,
+        "originalPrice": "TK. 1200",
+        "label": "310 FLA",
+        "description": "A large and beautiful Maple tree perfect for shading.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    },
+    {
+        "id": 17,
+        "name": "Maple Tree",
+        "code": "MAP123",
+        "category": "Trees",
+        "subCategory": "Deciduous Trees",
+        "status": "Available",
+        "size": "Large",
+        "quantity": 50,
+        "price": 200,
+        "originalPrice": "TK. 1200",
+        "label": "310 FLA",
+        "description": "A large and beautiful Maple tree perfect for shading.",
+        "images": [
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg",
+            "../public/Assets/grassTob2.jpg"
+        ]
+    }
+]
