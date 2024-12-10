@@ -1,312 +1,349 @@
 [
     {
-        "id": 1,
-        "name": "Maple Tree",
-        "code": "MAP123",
-        "category": "Trees",
-        "subCategory": "Deciduous Trees",
-        "status": "Available",
-        "size": "Large",
-        "quantity": 50,
-        "price": 200,
-        "originalPrice": "TK. 1200",
-        "label": "310 FLA",
-        "description": "A large and beautiful Maple tree perfect for shading.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Mahogany Tree",
+      "description": "A highly-prized hardwood tree with rich reddish-brown timber, known for its durability and strength.",
+      "price": 150.00,
+      "discountPrice": 130.00,
+      "quantity": 100,
+      "category": "Trees", 
+      "subcategory": "mahogany",
+      "productCode": "MAHOGANY001",
+      "status": "active",
+      "level": "premium",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 2,
-        "name": "Pine Tree",
-        "code": "PIN456",
-        "category": "Trees",
-        "subCategory": "Coniferous Trees",
-        "status": "Available",
-        "size": "Medium",
-        "quantity": 30,
-        "price": 150,
-        "previousPrice": 180,
-        "description": "A tall and sturdy Pine tree, ideal for windbreaks.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Teak Tree",
+      "description": "A tropical hardwood tree, valued for its durable and water-resistant timber.",
+      "price": 140.00,
+      "discountPrice": 120.00,
+      "quantity": 100,
+      "category": "Trees", 
+      "subcategory": "teak",
+      "productCode": "TEAK002",
+      "status": "active",
+      "level": "premium",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 3,
-        "name": "Cherry Blossom",
-        "code": "CHE789",
-        "category": "Trees",
-        "subCategory": "Flowering Trees",
-        "status": "Available",
-        "size": "Medium",
-        "quantity": 20,
-        "price": 300,
-        "previousPrice": 350,
-        "description": "A stunning Cherry Blossom tree with beautiful pink flowers.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Pine Tree",
+      "description": "A hardy evergreen tree with needle-like leaves and a fresh pine scent. Ideal for year-round greenery.",
+      "price": 85.00,
+      "discountPrice": 70.00,
+      "quantity": 100,
+      "category": "Trees", 
+      "subcategory": "pine",
+      "productCode": "PINE003",
+      "status": "active",
+      "level": "standard",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 4,
-        "name": "Sunflower",
-        "code": "SUN101",
-        "category": "Flowers",
-        "subCategory": "Annual Flowers",
-        "status": "Available",
-        "size": "Medium",
-        "quantity": 100,
-        "price": 15,
-        "previousPrice": 20,
-        "description": "Bright and cheerful Sunflowers that follow the sun.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Rose",
+      "description": "A classic flower known for its elegant petals and rich fragrance. Perfect for romantic occasions.",
+      "price": 15.00,
+      "discountPrice": 12.00,
+      "quantity": 1000,
+      "category": "Flowers", 
+      "subcategory": "rose",
+      "productCode": "ROSE004",
+      "status": "active",
+      "level": "premium",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 5,
-        "name": "Rose",
-        "code": "ROS202",
-        "category": "Flowers",
-        "subCategory": "Perennial Flowers",
-        "status": "Available",
-        "size": "Medium",
-        "quantity": 75,
-        "price": 25,
-        "previousPrice": 30,
-        "description": "Classic and fragrant roses in various colors.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Tulip",
+      "description": "A vibrant flower with a smooth, cup-shaped bloom. Great for spring gardens.",
+      "price": 12.00,
+      "discountPrice": 10.00,
+      "quantity": 800,
+      "category": "Flowers", 
+      "subcategory": "tulip",
+      "productCode": "TULIP005",
+      "status": "active",
+      "level": "standard",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 6,
-        "name": "Basil",
-        "code": "BAS303",
-        "category": "Herbs",
-        "subCategory": "Culinary Herbs",
-        "status": "Available",
-        "size": "Small",
-        "quantity": 200,
-        "price": 5,
-        "previousPrice": 7,
-        "description": "Fresh Basil, perfect for culinary dishes.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Sunflower",
+      "description": "A tall flower with a large, vibrant yellow bloom. Perfect for adding a sunny touch.",
+      "price": 20.00,
+      "discountPrice": 16.00,
+      "quantity": 600,
+      "category": "Flowers", 
+      "subcategory": "sunflower",
+      "productCode": "SUNFLOWER006",
+      "status": "active",
+      "level": "standard",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 7,
-        "name": "Lavender",
-        "code": "LAV404",
-        "category": "Flowers",
-        "subCategory": "Perennial Flowers",
-        "status": "Available",
-        "size": "Small",
-        "quantity": 60,
-        "price": 20,
-        "previousPrice": 25,
-        "description": "Fragrant Lavender plants that attract pollinators.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Indoor Plants",
+      "description": "A collection of plants that thrive in low light and indoor conditions, perfect for home decor.",
+      "price": 25.00,
+      "discountPrice": 20.00,
+      "quantity": 300,
+      "category": "Green-plants", 
+      "subcategory": "indoor",
+      "productCode": "INDOOR_PLANTS007",
+      "status": "active",
+      "level": "standard",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 8,
-        "name": "Spinach",
-        "code": "SPI505",
-        "category": "Vegetables",
-        "subCategory": "Leafy Greens",
-        "status": "Available",
-        "size": "Small",
-        "quantity": 150,
-        "price": 3,
-        "previousPrice": 4,
-        "description": "Nutritious spinach, perfect for salads and cooking.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Outdoor Plants",
+      "description": "Hardy plants designed to thrive in outdoor environments, ideal for gardens and landscaping.",
+      "price": 30.00,
+      "discountPrice": 25.00,
+      "quantity": 400,
+      "category": "Green-plants", 
+      "subcategory": "outdoor",
+      "productCode": "OUTDOOR_PLANTS008",
+      "status": "active",
+      "level": "standard",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 9,
-        "name": "Carrot",
-        "code": "CAR606",
-        "category": "Vegetables",
-        "subCategory": "Root Vegetables",
-        "status": "Available",
-        "size": "Medium",
-        "quantity": 80,
-        "price": 2,
-        "previousPrice": 3,
-        "description": "Crunchy carrots, great for snacking or cooking.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Apple Tree",
+      "description": "A fruit-bearing tree known for its sweet and crisp apples. Great for home orchards.",
+      "price": 50.00,
+      "discountPrice": 40.00,
+      "quantity": 300,
+      "category": "Fruits", 
+      "subcategory": "apple",
+      "productCode": "APPLE009",
+      "status": "active",
+      "level": "premium",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 10,
-        "name": "Tulip",
-        "code": "TUL707",
-        "category": "Flowers",
-        "subCategory": "Bulbs",
-        "status": "Available",
-        "size": "Medium",
-        "quantity": 90,
-        "price": 10,
-        "previousPrice": 12,
-        "description": "Colorful tulips that bloom in spring.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Berries fruits",
+      "description": "A collection of berry-bearing shrubs, including blueberries and raspberries, perfect for a home garden.",
+      "price": 40.00,
+      "discountPrice": 35.00,
+      "quantity": 350,
+      "category": "Fruits", 
+      "subcategory": "berries",
+      "productCode": "BERRIES010",
+      "status": "active",
+      "level": "premium",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 11,
-        "name": "Peach Tree",
-        "code": "PEA808",
-        "category": "Trees",
-        "subCategory": "Fruit Trees",
-        "status": "Available",
-        "size": "Large",
-        "quantity": 40,
-        "price": 250,
-        "previousPrice": 300,
-        "description": "A lovely Peach tree that produces sweet fruit.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Orange Tree",
+      "description": "A citrus tree known for producing juicy and sweet oranges. Ideal for warm climates and home gardens.",
+      "price": 65.00,
+      "discountPrice": 55.00,
+      "quantity": 250,
+      "category": "Fruits", 
+      "subcategory": "orange",
+      "productCode": "ORANGE011",
+      "status": "active",
+      "level": "premium",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 12,
-        "name": "Blueberry Bush",
-        "code": "BLU909",
-        "category": "Fruits",
-        "subCategory": "Berries",
-        "status": "Available",
-        "size": "Medium",
-        "quantity": 25,
-        "price": 35,
-        "previousPrice": 40,
-        "description": "A productive Blueberry bush, perfect for gardens.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Spinach",
+      "description": "A leafy green vegetable, rich in iron and vitamins, perfect for salads and cooking.",
+      "price": 5.00,
+      "discountPrice": 4.00,
+      "quantity": 1000,
+      "category": "Vegetables",
+      "subcategory": "spinach",
+      "productCode": "SPINACH012",
+      "status": "active",
+      "level": "standard",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 13,
-        "name": "Cucumber",
-        "code": "CUC1001",
-        "category": "Vegetables",
-        "subCategory": "Fruiting Vegetables",
-        "status": "Available",
-        "size": "Medium",
-        "quantity": 100,
-        "price": 4,
-        "previousPrice": 5,
-        "description": "Crisp cucumbers, ideal for salads and sandwiches.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Broccoli",
+      "description": "A green vegetable with a dense cluster of florets. Excellent for healthy meals and salads.",
+      "price": 6.00,
+      "discountPrice": 5.00,
+      "quantity": 800,
+      "category": "Vegetables",
+      "subcategory": "broccoli",
+      "productCode": "BROCCOLI013",
+      "status": "active",
+      "level": "standard",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
+    },
+  
+    {
+      "name": "Sunflower Seeds",
+      "description": "Nutrient-rich seeds from sunflowers, perfect for snacking or planting new flowers.",
+      "price": 8.00,
+      "discountPrice": 6.00,
+      "quantity": 1200,
+      "category": "Seeds",
+      "subcategory": "sunflower-seeds",
+      "productCode": "SUNFLOWER_SEEDS014",
+      "status": "active",
+      "level": "standard",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 14,
-        "name": "Hibiscus",
-        "code": "HIB2002",
-        "category": "Flowers",
-        "subCategory": "Tropical Flowers",
-        "status": "Available",
-        "size": "Medium",
-        "quantity": 45,
-        "price": 30,
-        "previousPrice": 35,
-        "description": "Vibrant Hibiscus flowers that add color to any garden.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Pumpkin Seeds",
+      "description": "Seeds from pumpkins, great for planting your own pumpkins or enjoying as a healthy snack.",
+      "price": 7.00,
+      "discountPrice": 5.50,
+      "quantity": 1000,
+      "category": "Seeds",
+      "subcategory": "pumpkin-seeds",
+      "productCode": "PUMPKIN_SEEDS015",
+      "status": "active",
+      "level": "standard",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 15,
-        "name": "Maple Tree",
-        "code": "MAP123",
-        "category": "Trees",
-        "subCategory": "Deciduous Trees",
-        "status": "Available",
-        "size": "Large",
-        "quantity": 50,
-        "price": 200,
-        "originalPrice": "TK. 1200",
-        "label": "310 FLA",
-        "description": "A large and beautiful Maple tree perfect for shading.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Chia Seeds",
+      "description": "High-nutrient seeds from the chia plant, perfect for smoothies, salads, and health-conscious recipes.",
+      "price": 9.00,
+      "discountPrice": 7.50,
+      "quantity": 1100,
+      "category": "Seeds",
+      "subcategory": "chia-seeds",
+      "productCode": "CHIA_SEEDS016",
+      "status": "active",
+      "level": "premium",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
+    },
+
+    {
+      "name": "Gardening Tools",
+      "description": "A set of essential gardening tools including trowels, shears, and gloves, perfect for home gardeners.",
+      "price": 30.00,
+      "discountPrice": 25.00,
+      "quantity": 500,
+      "category": "Others",
+      "subcategory": "tools",
+      "productCode": "GARDEN_TOOLS017",
+      "status": "active",
+      "level": "standard",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 16,
-        "name": "Maple Tree",
-        "code": "MAP123",
-        "category": "Trees",
-        "subCategory": "Deciduous Trees",
-        "status": "Available",
-        "size": "Large",
-        "quantity": 50,
-        "price": 200,
-        "originalPrice": "TK. 1200",
-        "label": "310 FLA",
-        "description": "A large and beautiful Maple tree perfect for shading.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Garden Supplies",
+      "description": "A range of supplies including soil, fertilizers, and pots for all your gardening needs.",
+      "price": 15.00,
+      "discountPrice": 12.00,
+      "quantity": 600,
+      "category": "Others",
+      "subcategory": "supplies",
+      "productCode": "GARDEN_SUPPLIES018",
+      "status": "active",
+      "level": "standard",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     },
     {
-        "id": 17,
-        "name": "Maple Tree",
-        "code": "MAP123",
-        "category": "Trees",
-        "subCategory": "Deciduous Trees",
-        "status": "Available",
-        "size": "Large",
-        "quantity": 50,
-        "price": 200,
-        "originalPrice": "TK. 1200",
-        "label": "310 FLA",
-        "description": "A large and beautiful Maple tree perfect for shading.",
-        "images": [
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg",
-            "../public/Assets/grassTob2.jpg"
-        ]
+      "name": "Garden Decor",
+      "description": "Beautiful and functional decor items including statues, planters, and outdoor lights to enhance your garden.",
+      "price": 40.00,
+      "discountPrice": 35.00,
+      "quantity": 400,
+      "category": "Others",
+      "subcategory": "decor",
+      "productCode": "GARDEN_DECOR019",
+      "status": "active",
+      "level": "premium",
+      "images": [
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg",
+        "../public/Assets/vaseGrass.jpg"
+      ],
+      "isDeleted": false
     }
 ]
+  
+  
+  

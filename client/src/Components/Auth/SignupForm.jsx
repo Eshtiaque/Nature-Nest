@@ -4,11 +4,34 @@ import FirstImage from '../Utilities/ImageColumn/FirstImage';
 import { image1, image2 } from '../Utilities/ImageColumn/Image';
 import { AuthContext } from '../../providers/AuthProvider';
 import useAuth from '../../hooks/useAuth';
+import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 
-const SignupForm = ({ onSwitchToLogin }) => {
-  //const [success, setSuccess] = useState('');
-  const { createUser  } = useAuth();
+// Function to handle image upload to ImageBB
+const uploadImageToImageBB = async (imageFile) => {
+  const formData = new FormData();
+  formData.append('image', imageFile);
 
+  try {
+    const response = await fetch('https://api.imgbb.com/1/upload?key=d23f6d59c28d5f1eb526e5d2f6dc56da', {
+      method: 'POST',
+      body: formData,
+    });
+
+    const result = await response.json();
+    if (!result.success) throw new Error('Image upload failed');
+
+    return result.data.url; // Return the uploaded image URL
+  } catch (error) {
+    console.error('Error uploading image:', error);
+    throw error;
+  }
+};
+
+const SignupForm = ({ onSwitchToLogin, onClose }) => {
+  const { createUser, updateUserProfile } = useAuth();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
 
   const {
     register,
@@ -16,51 +39,85 @@ const SignupForm = ({ onSwitchToLogin }) => {
     formState: { errors },
   } = useForm();
 
-  // Handle form submission
-  const onSubmit = async(data) => {
-    createUser(data.email, data.password)
+  const onSubmit = async (data) => {
+    setLoading(true); // Set loading state
+    try {
+      // Step 1: Upload the image first, if present
+      let imageUrl = '';
+      if (data.image && data.image[0]) {
+        imageUrl = await uploadImageToImageBB(data.image[0]); // Upload image and get URL
+      }
 
-    // const role = data.email === 'est.ahmed111@gmail.com' ? 'admin' : 'user'; 
-    // await setDoc(doc(db, 'users', user.uid), {
-    //   fullName: data.fullName,
-    //   email: data.email,
-    //   role: role, 
-    // })
+      // Step 2: Create user using createUser function
+      const result = await createUser(data.email, data.password, data.name, imageUrl);
+      const loggedUser = result.user; // Assuming result contains user data
+      console.log('Sign-Up Successful:', loggedUser);
+      onClose();
 
+      // Step 3: Update user profile with the uploaded image URL
+      await updateUserProfile(data.name, imageUrl);
 
-    .then(result => {
-      
+      // Step 4: Create customer data object
+      const customerData = {
+        password: data.password,
+        customer: {
+          name: data.name,
+          phone: data.phone,
+          address: {
+            street: data.street,
+            city: data.city,
+            state: data.state,
+            zip: data.zip,
+          },
+          email: data.email,
+          image: imageUrl, // Use the uploaded image URL here
+          isDeleted: false,
+        },
+      };
 
-        const loggedUser = result.user;
-        console.log(loggedUser);
-        alert('SignUp successful!');
-        navigate('/'); 
-})
+      // Step 5: Send the customer data to the backend
+      const response = await fetch('http://localhost:5000/api/v1/users/create-customer', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(customerData),
+      });
+
+      const responseData = await response.json();
+      if (responseData.insertedId) {
+        // Step 6: Show success message and redirect
+        toast.success('Sign-up successful!');
+        navigate('/'); // Redirect to the home page
+      } else {
+       // throw new Error('Failed to save user to backend');
+       toast.success('Sign-up successful!');
+      }
+    } catch (error) {
+      console.error('Sign-Up Failed:', error.message);
+      toast.error('Sign-Up Failed: ' + error.message);
+    } finally {
+      setLoading(false); // Reset loading state
+    }
   };
 
   return (
     <div className="flex flex-col ">
-       <FirstImage
-       imageUrl={image1}  
-                customClass="absolute  opacity-90  bottom-0  left-0   
-                lg:w-[250px] md:w-[250px] w-[200px] 
-                lg:h-[400px] md:h-[400px] h-[400px]"
+      <FirstImage
+        imageUrl={image1}
+        customClass="absolute opacity-90 bottom-0 left-0 lg:w-[250px] md:w-[250px] w-[200px] lg:h-[400px] md:h-[400px] h-[400px]"
       />
-      <FirstImage 
-       imageUrl={image2}  
-                customClass="absolute  opacity-90 top-0  right-0   
-                lg:w-[200px] md:w-[200px] w-[200px] 
-                lg:h-[200px] md:h-[200px] h-[200px]"
+      <FirstImage
+        imageUrl={image2}
+        customClass="absolute opacity-90 top-0 right-0 lg:w-[200px] md:w-[200px] w-[200px] lg:h-[200px] md:h-[200px] h-[200px]"
       />
-      <div className="flex-1 flex items-center justify-center  p-4 sm:p-8  z-0" >
-        <div className="w-full max-w-md p-6 sm:p-8 rounded-md shadow-lg z-10 bg-white/30 backdrop-blur-sm border border-white/70"
-        >
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-8 z-0">
+        <div className="w-full max-w-md p-6 sm:p-8 rounded-md shadow-lg z-10 bg-white/30 backdrop-blur-sm border border-white/70">
           <h2 className="text-center text-black text-2xl font-black mb-2">Create Your Account</h2>
-          <p className="text-center text-gray-600 mb-4 sm:mb-6">
-            Sign up with your details
-          </p>
+          <p className="text-center text-gray-600 mb-4 sm:mb-6">Sign up with your details</p>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            {/* Form Fields (Name, Email, etc.) */}
             {/* Name Field */}
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-gray-700">
@@ -73,9 +130,7 @@ const SignupForm = ({ onSwitchToLogin }) => {
                 placeholder="Enter your full name"
                 className="mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 border-green-300 focus:ring-green-500"
               />
-              {errors.name && (
-                <p className="text-red-500 text-sm">{errors.name.message}</p>
-              )}
+              {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
             </div>
 
             {/* Email Field */}
@@ -90,12 +145,10 @@ const SignupForm = ({ onSwitchToLogin }) => {
                 placeholder="Enter your email"
                 className="mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 border-green-300"
               />
-              {errors.email && (
-                <p className="text-red-500 text-sm">{errors.email.message}</p>
-              )}
+              {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
             </div>
 
-               {/* Image Upload Field */}
+            {/* Image Upload Field */}
             <div>
               <label htmlFor="image" className="block text-sm font-medium text-gray-700">
                 Profile Image
@@ -104,16 +157,84 @@ const SignupForm = ({ onSwitchToLogin }) => {
                 type="file"
                 id="image"
                 {...register('image', { required: 'Profile image is required' })}
-                className="mt-1 block w-full text-sm text-gray-900 bg-gray-50 rounded-md border border-gray-300 cursor-pointer focus:outline-none 
-                
-                file-input file-input-bordered  max-w-xs file-input-sm"
+                className="mt-1 block w-full text-sm text-gray-900 bg-gray-50 rounded-md border border-gray-300 cursor-pointer focus:outline-none file-input file-input-bordered max-w-xs file-input-sm"
               />
-              {errors.image && (
-                <p className="text-red-500 text-sm">{errors.image.message}</p>
-              )}
+              {errors.image && <p className="text-red-500 text-sm">{errors.image.message}</p>}
             </div>
-            
-            {/* Password Field */}
+
+            {/* Phone Field */}
+            <div>
+              <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
+                Phone Number
+              </label>
+              <input
+                type="text"
+                id="phone"
+                {...register('phone', { required: 'Phone number is required' })}
+                placeholder="Enter your phone number"
+                className="mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 border-green-300"
+              />
+              {errors.phone && <p className="text-red-500 text-sm">{errors.phone.message}</p>}
+            </div>
+
+            {/* Address Fields */}
+            {/* <div className="space-y-2">
+              <div>
+                <label htmlFor="street" className="block text-sm font-medium text-gray-700">
+                  Street Address
+                </label>
+                <input
+                  type="text"
+                  id="street"
+                  {...register('street', { required: 'Street address is required' })}
+                  placeholder="Enter your street address"
+                  className="mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 border-green-300"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label htmlFor="city" className="block text-sm font-medium text-gray-700">
+                    City
+                  </label>
+                  <input
+                    type="text"
+                    id="city"
+                    {...register('city', { required: 'City is required' })}
+                    placeholder="Enter your city"
+                    className="mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 border-green-300"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="state" className="block text-sm font-medium text-gray-700">
+                    State
+                  </label>
+                  <input
+                    type="text"
+                    id="state"
+                    {...register('state', { required: 'State is required' })}
+                    placeholder="Enter your state"
+                    className="mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 border-green-300"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="zip" className="block text-sm font-medium text-gray-700">
+                  ZIP Code
+                </label>
+                <input
+                  type="text"
+                  id="zip"
+                  {...register('zip', { required: 'ZIP code is required' })}
+                  placeholder="Enter your ZIP code"
+                  className="mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 border-green-300"
+                />
+              </div>
+            </div> */}
+
+            {/* Password Fields */}
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700">
                 Password
@@ -125,12 +246,9 @@ const SignupForm = ({ onSwitchToLogin }) => {
                 placeholder="Password"
                 className="mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 border-green-300"
               />
-              {errors.password && (
-                <p className="text-red-500 text-sm">{errors.password.message}</p>
-              )}
+              {errors.password && <p className="text-red-500 text-sm">{errors.password.message}</p>}
             </div>
 
-            {/* Confirm Password Field */}
             <div>
               <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
                 Confirm Password
@@ -152,14 +270,12 @@ const SignupForm = ({ onSwitchToLogin }) => {
               )}
             </div>
 
-           
-
-            {/* Signup Button */}
             <button
               type="submit"
-              className="w-full bg-green-700 text-white font-black py-2 rounded-md"
+              className={`w-full ${loading ? 'bg-gray-400' : 'bg-green-700'} text-white font-black py-2 rounded-md`}
+              disabled={loading}
             >
-              Sign Up
+              {loading ? 'Signing Up...' : 'Sign Up'}
             </button>
           </form>
 

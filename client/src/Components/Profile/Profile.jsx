@@ -1,6 +1,10 @@
 import React from 'react';
+import useAuth from '../../hooks/useAuth';
 
 const Profile = () => {
+
+    const {user}= useAuth();
+    
     return (
         <div className="max-w-7xl mx-auto p-8 z-10 relative">
             <div className="flex flex-col lg:flex-row gap-8">
@@ -8,7 +12,7 @@ const Profile = () => {
                     {/* Profile Image */}
                     <div className="relative">
                         <img
-                            src="https://cdn.bdstall.com/product-image/giant_264802.jpg"
+                            src={user?.photoURL}
                             alt="User"
                             className="w-64 h-64 rounded-full object-cover shadow-lg mx-auto lg:mx-0 mb-4 border-4 border-green-500"
                         />
@@ -16,10 +20,11 @@ const Profile = () => {
 
                     {/* User Details */}
                     <div className='space-y-3 text-gray-800'>
-                        <h2 className="text-4xl font-bold text-green-600">John Doe</h2>
-                        <p className="text-lg">Email: <span className="font-medium text-gray-700">john.doe@example.com</span></p>
+                        <h2 className="text-4xl font-bold text-green-600">{user?.displayName}</h2>
+                        <p className="text-lg">Email: <span className="font-medium text-gray-700">
+                            {user?.email}</span></p>
                         <p className="text-lg">Phone: <span className="font-medium text-gray-700">+8801234567890</span></p>
-                    </div>
+                </div>
 
                     {/* Edit and Logout Buttons */}
                     <div className="flex gap-4 justify-center lg:justify-start mt-6">

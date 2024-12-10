@@ -1,18 +1,36 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { IProduct } from './Product.interface';
 import { Product } from './Product.model';
 
 //create data with product
 const createProductIntoDB = async (product: IProduct) => {
-     // Check for duplicate productCode
-     const existingProduct = await Product.findOne({ productCode: product.productCode });
-     if (existingProduct) {
-         throw new Error("Product with this code already exists!");
-     }
-    
-    const result = await Product.create(product);
-    return result;
+
+    const existingProduct = await Product.findOne({ productCode: product.productCode });
+
+    // Validate productCode
+    // if (!existingProduct) {
+    //     throw new Error("Product code is required!");
+    // }
+
+    // Check for duplicate productCode
+    if (existingProduct) {
+        throw new Error("Product with this code already exists!");
+    }
+
+    // Create product
+    try {
+        const result = await Product.create(product);
+        return result;
+    } catch (error:any) {
+        // Handle any other database errors
+        throw new Error(`Failed to create product: ${error.message}`);
+    }
 };
+
+
+
+
 //gate all product
 const getAllProductsFromDB = async (searchTerm: object,): Promise<IProduct[] | null> => {
     const result = await Product.find(searchTerm);
@@ -25,7 +43,7 @@ const getSingleProductFromDB = async (_id: string) => {
 };
 //delete product from database
 const deleteProductFromDB = async (_id: string) => {
-    const result = await Product.deleteOne({ _id });
+    const result = await Product.findOneAndDelete({ _id });
     return result;
 };
 //update a single product

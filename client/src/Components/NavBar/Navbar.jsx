@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import SearchBar from '../Utilities/SearchBar/SearchBar';
 import mainLogo from '/logo.png'
 import placeholder from "/greenPlcaeholder.png"
@@ -10,6 +10,8 @@ import SignupForm from '../Auth/SignupForm';
 import { IoLocationOutline } from "react-icons/io5";
 import { img } from 'framer-motion/client';
 import { AuthContext } from '../../providers/AuthProvider';
+import { AiTwotoneCamera } from "react-icons/ai";
+
 
 
 const Navbar = () => {
@@ -17,6 +19,30 @@ const Navbar = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isLogin, setIsLogin] = useState(true); // Track if it's login or signup
     const displayPhoto = user?.photoURL || "Default Name"; // Use optional chaining
+    const [cartData, setCartData] = useState(null);
+
+    // const fetchCartData = async (email) => {
+    //     try {
+    //       const response = await fetch(`http://localhost:5000/api/v1/cart/${email}`);
+    //       const result = await response.json();
+    //       if (result.success) {
+    //         setCartData(result.data);
+    //         console.log(result.data);
+    //       } else {
+    //         console.error('Failed to fetch cart data');
+    //       }
+    //     } catch (error) {
+    //       console.error('Error fetching cart data:', error);
+    //     }
+    //   };
+
+    //   useEffect(() => {
+    //     if (isModalOpen) {
+    //       fetchCartData(userEmail);
+    //     }
+    //   }, [isModalOpen]);
+
+ 
 
     console.log(displayPhoto);
 
@@ -60,9 +86,22 @@ const Navbar = () => {
                     <div className="flex justify-between items-center">
 
                         <div className="block lg:hidden md:block">
-                            <SearchBar />
+                            <SearchBar  />
 
                         </div>
+                        <Link to={"/ai"}>
+                            <div className="tooltip tooltip- tooltip-bottom" data-tip="Click to open disease detection camera">
+                                <button
+                                    className="flex justify-center items-center"
+                                    
+                                >
+                                    <AiTwotoneCamera className="text-4xl me-4 font-black rounded-lg bg-green-300 p-2" />
+                                </button>
+
+                                {/* Tooltip Component */}
+                               
+                            </div>
+                        </Link>
 
                         <Link to={"/location"} className='flex justify-center items-center font-black  p-1 text-2xl'>
                             <IoLocationOutline />
@@ -84,7 +123,7 @@ const Navbar = () => {
                                             strokeWidth="2"
                                             d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                                     </svg>
-                                    <span className="badge badge-sm indicator-item">8</span>
+                                    <span className="badge badge-sm indicator-item">0 </span>
                                 </div>
                             </div>
 
@@ -92,8 +131,8 @@ const Navbar = () => {
                                 tabIndex={0}
                                 className="card card-compact dropdown-content bg-base-100 shadow-inner drop-shadow-xl shadow-slate-400 z-[1] mt-3 w-52 ">
                                 <div className="card-body">
-                                    <p className="text-md font-bold ">Items : <span>8</span> </p>
-                                    <p className="text-md font-bold ">Subtotal: $ <span>999</span> </p>
+                                    <p className="text-md font-bold ">Items : <span>{cartData?.products.length}</span> </p>
+                                    <p className="text-md font-bold ">Subtotal: $ <span>{cartData?.totalPrice}</span> </p>
 
                                     <div className="card-actions">
 
@@ -109,15 +148,15 @@ const Navbar = () => {
                                 <div className="lg:w-10 md:w-10 sm:w-10 w-8 rounded-full">
                                     {user && user ?
                                         <img
-                                         className='lg:w-10 md:w-10 sm:w-10 w-8'
-                                            src={user?.photoURL} 
-                                            alt=""/>
+                                            className='lg:w-10 md:w-10 sm:w-10 w-8'
+                                            src={user?.photoURL}
+                                            alt="" />
                                         :
                                         <img
-                                        className='lg:w-10 md:w-10 sm:w-10 w-8'
-                                        src={placeholder}
-                                        alt=""
-                                             />
+                                            className='lg:w-10 md:w-10 sm:w-10 w-8'
+                                            src={placeholder}
+                                            alt=""
+                                        />
                                     }
                                 </div>
                             </div>

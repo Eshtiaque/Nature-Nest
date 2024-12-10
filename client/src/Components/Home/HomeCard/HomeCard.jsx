@@ -6,47 +6,47 @@ const HomeCard = () => {
   const products = [
     {
       id: 1,
-      name: 'Refreshing Perfume Oil Box ',
+      name: 'Cube Vase ',
       price: 'TK. 890',
       originalPrice: 'TK. 1200',
       label: '310 FLAT',
       image: '/Assets/grassTob2.jpg',
-      url: '/attar/refreshing-perfume-oil-box',
+      url: '/trees',
     },
     {
       id: 2,
-      name: 'Platinum Attar - Wooden Box',
+      name: 'Glass Bud Vase',
       price: 'TK. 5000',
       originalPrice: 'TK. 1200',
       label: null,
       image: '/Assets/4grass.jpg',
-      url: '/attar/platinum-wooden-box',
+      url: '/trees',
     },
     {
       id: 3,
-      name: 'Best Of Surrati & Swiss',
+      name: 'Column Vase',
       price: 'TK. 990',
       originalPrice: 'TK. 2000',
       label: '1010 FLAT',
       image: '/Assets/grass.jpg',
-      url: '/attar/best-of-surrati-swiss',
+      url: '/trees',
     },
     {
       id: 4,
-      name: 'Wholesale Attar Package',
+      name: 'Bowl vase',
       price: 'TK. 4500',
       originalPrice: 'TK. 1200',
-      image: '/Assets/download.jpeg',
-      url: '/attar/wholesale-package',
+      image: '/Assets/4grass.jpg',
+      url: '/trees',
     },
     {
       id: 5,
-      name: 'Buy 1 Get 1 Royal Version 2.0',
+      name: 'Bouquet Vase',
       price: 'TK. 690',
       originalPrice: 'TK. 1200',
       label: '1010 FLAT',
       image: '/Assets/grassTob2.jpg',
-      url: '/attar/royal-version',
+      url: '/trees',
     },
   ];
 
@@ -54,9 +54,9 @@ const HomeCard = () => {
     <div className="max-w-7xl  mx-auto px-4 py-8 border-b border-slate-300" >
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-2xl font-black">Tree</h2>
-        <Link to="/attar" className="text-black font-black  hover:underline">
+        {/* <Link to="/attar" className="text-black font-black  hover:underline">
           See all
-        </Link>
+        </Link> */}
       </div>
       <div className=" grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 md:grid-cols-3 gap-6 ">
         {products.map((product) => (
@@ -69,7 +69,7 @@ const HomeCard = () => {
             )}
 
             {/* Product Image */}
-            <Link to={"/product"}>
+            <Link to={product.url}>
             <figure className="h-48">
               <img src={product.image} alt={product.name} className="w-full object-cover h-full rounded-t-3xl " />
             </figure>
@@ -92,7 +92,7 @@ const HomeCard = () => {
               {/* Buy Now Button */}
               <div className="card-actions justify-end">
                 <Link
-                  to={product.url}
+                 to="/order"
                   className="btn btn-sm bg-green-700 text-white w-full rounded-lg font-semibold hover:bg-white hover:text-green-600 hover:border-green-600 hover:border transition"
                 >
                   Buy Now

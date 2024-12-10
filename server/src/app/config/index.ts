@@ -8,6 +8,8 @@ export default {
 
   port: process.env.PORT,
   database_url: process.env.DATABASE_URL,
+  second_database_url: process.env.SECOND_DATABASE_URL,
+
   default_pass:process.env.DEFAULT_PASS,
   bcrypt_salt_round: process.env.BCRYPT_SALT_ROUNDS,
 
@@ -17,3 +19,6 @@ export default {
   jwt_refresh_expires_in:process.env.JWT_REFRESH_EXPIRES_IN
 
 };
+
+// console.log("Primary DB URL:", process.env.DATABASE_URL);
+// console.log("Secondary DB URL:", process.env.SECOND_DATABASE_URL);
