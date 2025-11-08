@@ -1,19 +1,20 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import httpStatus from "http-status";
 import AppError from "../../errors/AppErrors";
-import { User } from "../user/user.model";
+import { User } from "../User/user.model";
 import { TLoginUser } from "./auth.interface";
-import { JwtPayload } from 'jsonwebtoken'
+//import { JwtPayload } from 'jsonwebtoken'
 import config from "../../config";
-import bcrypt from 'bcrypt'
-import { createToken } from "./auth.utils";
-import jwt from 'jsonwebtoken'
+//import bcrypt from 'bcrypt'
+//import { createToken } from "./auth.utils";
+//import jwt from 'jsonwebtoken'
 
 
 
 
 const loginUser = async (payload: TLoginUser) => {
     //checking if the user is exists
-    const user = await User.isUserExistsByCustomId(payload?.id);
+    const user = await User.isUserExistsByEmail(payload?.id);
     console.log(user);
     if (!user) {
         throw new AppError(httpStatus.NOT_FOUND, 'This user is not found !');
@@ -67,129 +68,135 @@ const loginUser = async (payload: TLoginUser) => {
     };
 }
 
-const changePassword = async (
-    userData: JwtPayload,
-    payload: { oldPassword: string; newPassword: string },
-) => {
+// const changePassword = async (
+//     userData: JwtPayload,
+//     payload: { oldPassword: string; newPassword: string },
+// ) => {
 
-    //checking if the user is exists
-    const user = await User.isUserExistsByCustomId(userData?.userId);
-    console.log(user);
-    if (!user) {
-        throw new AppError(httpStatus.NOT_FOUND, 'This user is not found !');
-    }
-    // checking if the user is already deleted
-    const isDeleted = await User.isUserDeleted(user?.id)
-
-
-    if (isDeleted) {
-        throw new AppError(httpStatus.FORBIDDEN, 'This user is deleted !');
-    }
-    // checking if the user is already blocked
-    const isBlocked = await User.isBlocked(user?.status)
+//     //checking if the user is exists
+//     const user = await User.isUserExistsByCustomId(userData?.userId);
+//     console.log(user);
+//     if (!user) {
+//         throw new AppError(httpStatus.NOT_FOUND, 'This user is not found !');
+//     }
+//     // checking if the user is already deleted
+//     const isDeleted = await User.isUserDeleted(user?.id)
 
 
-    if (isBlocked) {
-        throw new AppError(httpStatus.FORBIDDEN, 'This user is Blocked !');
-    }
-    // checking if the password is correct 
-    const isPasswordMatch = await User.isPasswordMatched(payload.oldPassword, user?.password)
-
-    if (!isPasswordMatch) {
-        throw new AppError(httpStatus.FORBIDDEN, 'Password do not matched');
-    }
+//     if (isDeleted) {
+//         throw new AppError(httpStatus.FORBIDDEN, 'This user is deleted !');
+//     }
+//     // checking if the user is already blocked
+//     const isBlocked = await User.isBlocked(user?.status)
 
 
+//     if (isBlocked) {
+//         throw new AppError(httpStatus.FORBIDDEN, 'This user is Blocked !');
+//     }
+//     // checking if the password is correct 
+//     const isPasswordMatch = await User.isPasswordMatched(payload.oldPassword, user?.password)
 
-    //hast new password
-    const newHashedPassword = await bcrypt.hash(
-        payload.newPassword,
-        Number(config.bcrypt_salt_round)
-    )
-
-
-    await User.findOneAndUpdate({
-        id: userData.userId,
-        role: userData.role,
-    },
-        {
-            password: newHashedPassword,
-            needPasswordChange: false,
-            passwordChangeAt: new Date(),
-        }
-    )
-    return null;
-}
-
-const refreshToken = async (token: string) => {
-    ///if the token is send from the client
-    if (!token) {
-        throw new AppError(httpStatus.UNAUTHORIZED, "You are Unauthorized")
-    }
-
-    const decoded = jwt.verify(
-        token,
-        config.jwt_refresh_secret as string,
-    ) as JwtPayload;
+//     if (!isPasswordMatch) {
+//         throw new AppError(httpStatus.FORBIDDEN, 'Password do not matched');
+//     }
 
 
-    const { userId, iat } = decoded;
 
-    //condition validation start
-    //checking if the user is exists
-    const user = await User.isUserExistsByCustomId(userId);
-    console.log(user);
-    if (!user) {
-        throw new AppError(httpStatus.NOT_FOUND, 'This user is not found !');
-    }
-    // checking if the user is already deleted
-    const isDeleted = await User.isUserDeleted(userId)
+//     //hast new password
+//     const newHashedPassword = await bcrypt.hash(
+//         payload.newPassword,
+//         Number(config.bcrypt_salt_round)
+//     )
 
 
-    if (isDeleted) {
-        throw new AppError(httpStatus.FORBIDDEN, 'This user is deleted !');
-    }
-    // checking if the user is already blocked
-    const isBlocked = await User.isBlocked(user?.status)
+//     await User.findOneAndUpdate({
+//         id: userData.userId,
+//         role: userData.role,
+//     },
+//         {
+//             password: newHashedPassword,
+//             needPasswordChange: false,
+//             passwordChangeAt: new Date(),
+//         }
+//     )
+//     return null;
+// }
+
+// const refreshToken = async (token: string) => {
+//     ///if the token is send from the client
+//     if (!token) {
+//         throw new AppError(httpStatus.UNAUTHORIZED, "You are Unauthorized")
+//     }
+
+//     const decoded = jwt.verify(
+//         token,
+//         config.jwt_refresh_secret as string,
+//     ) as JwtPayload;
 
 
-    if (isBlocked) {
-        throw new AppError(httpStatus.FORBIDDEN, 'This user is Blocked !');
-    }
-    //condition validation end
+//     const { userId, iat } = decoded;
+
+//     //condition validation start
+//     //checking if the user is exists
+//     const user = await User.isUserExistsByCustomId(userId);
+//     console.log(user);
+//     if (!user) {
+//         throw new AppError(httpStatus.NOT_FOUND, 'This user is not found !');
+//     }
+//     // checking if the user is already deleted
+//     const isDeleted = await User.isUserDeleted(userId)
 
 
-    if (
-        user.passwordChangeAt && await
-            User.isJWTIssuedBeforePasswordChanged(user.passwordChangeAt,
-                iat as number)
-    ) {
-        throw new AppError(httpStatus.UNAUTHORIZED, 'You are not authorized !');
+//     if (isDeleted) {
+//         throw new AppError(httpStatus.FORBIDDEN, 'This user is deleted !');
+//     }
+//     // checking if the user is already blocked
+//     const isBlocked = await User.isBlocked(user?.status)
 
-    }
 
-    const jwtPayload = {
-        userId: user.id,
-        role: user.role,
-    };
+//     if (isBlocked) {
+//         throw new AppError(httpStatus.FORBIDDEN, 'This user is Blocked !');
+//     }
+//     //condition validation end
 
-    const accessToken = createToken(
-        jwtPayload,
-        config.jwt_access_secret as string,
-        config.jwt_access_expires_in as string,
 
-    )
+//     if (
+//         user.passwordChangeAt && await
+//             User.isJWTIssuedBeforePasswordChanged(user.passwordChangeAt,
+//                 iat as number)
+//     ) {
+//         throw new AppError(httpStatus.UNAUTHORIZED, 'You are not authorized !');
 
-    return {
-        accessToken,
-    }
-}
+//     }
+
+//     const jwtPayload = {
+//         userId: user.id,
+//         role: user.role,
+//     };
+
+//     const accessToken = createToken(
+//         jwtPayload,
+//         config.jwt_access_secret as string,
+//         config.jwt_access_expires_in as string,
+
+//     )
+
+//     return {
+//         accessToken,
+//     }
+// }
 
 
 
 export const AuthServices = {
     loginUser,
-    changePassword,
-    refreshToken
+    // changePassword,
+    // refreshToken,
 
 };
+
+
+function createToken(_jwtPayload: { userId: string; role: "admin" | "customer"; }, arg1: string, arg2: string) {
+    throw new Error("Function not implemented.");
+}
+

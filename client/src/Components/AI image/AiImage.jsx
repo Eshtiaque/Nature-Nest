@@ -110,9 +110,8 @@ const AiImage = () => {
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
-            className={`flex flex-col items-center justify-center w-full h-64 border-4 ${
-              isDragging ? "border-green-500 bg-green-100" : "border-dashed border-green-400"
-            } rounded-lg shadow-inner transition-all duration-300 relative overflow-hidden`}
+            className={`flex flex-col items-center justify-center w-full h-64 border-4 ${isDragging ? "border-green-500 bg-green-100" : "border-dashed border-green-400"
+              } rounded-lg shadow-inner transition-all duration-300 relative overflow-hidden`}
           >
             {previewImage ? (
               <img src={previewImage} alt="Uploaded Leaf" className="w-full h-full object-cover" />

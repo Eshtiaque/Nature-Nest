@@ -2,6 +2,13 @@
 import mongoose from 'mongoose';
 import config from './app/config';
 import app from './app';
+import { Product } from './app/modules/Product/Product.model';
+import { OrderModel } from './app/modules/orders/order.model';
+import { MyCart } from './app/modules/Cart/cart.model';
+import { Admin } from './app/modules/Admin/Admin.model';
+import { Review } from './app/modules/Review/Review.model';
+import { Customer } from './app/modules/Ucustomer/ucustomer.model';
+import { User } from './app/modules/User/user.model';
 
 async function main() {
   try {
@@ -26,6 +33,7 @@ async function main() {
     app.listen(config.port, () => {
       console.log(`App is listening on port ${config.port}`);
     });
+
   } catch (err) {
     console.error('Failed to start the application:', err);
   }

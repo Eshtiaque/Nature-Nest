@@ -5,8 +5,8 @@ import catchAsync from "../utils/catchAsync";
 import AppError from "../errors/AppErrors";
 import httpStatus from "http-status";
 import config from '../config';
-import { TUserRole } from '../modules/user/user.interface';
-import { User } from '../modules/user/user.model';
+import { TUserRole } from '../modules/User/user.interface';
+import { User } from '../modules/User/user.model';
 
 
 const auth = (...requiredRoles: TUserRole[]) => {
@@ -27,7 +27,7 @@ const auth = (...requiredRoles: TUserRole[]) => {
 
         //condition validation start
         //checking if the user is exists
-        const user = await User.isUserExistsByCustomId(userId);
+        const user = await User.isUserExistsByEmail(userId);
         console.log(user);
         if (!user) {
             throw new AppError(httpStatus.NOT_FOUND, 'This user is not found !');
@@ -40,7 +40,8 @@ const auth = (...requiredRoles: TUserRole[]) => {
             throw new AppError(httpStatus.FORBIDDEN, 'This user is deleted !');
         }
         // checking if the user is already blocked
-        const isBlocked = await User.isBlocked(user?.status)
+        const isBlocked = await User.isBlocked(userId)
+
 
 
         if (isBlocked) {

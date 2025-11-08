@@ -8,14 +8,15 @@ export interface TUser {
   password: string; // Hashed
   needPasswordChange: boolean;
   passwordChangeAt?: Date,
-  isDeleted:boolean,
-  status:'in-progress' | 'blocked';
+  isDeleted: boolean,
+  status: 'in-progress' | 'blocked';
   role: 'admin' | 'customer'; // Enum for roles
   createdAt: Date;
   updatedAt: Date;
 }
 
 export interface UserModel extends Model<TUser> {
+  isBlocked(status: string): unknown;
   isUserExistsByEmail(email: string): Promise<TUser | null>; // Check if a user exists by email
   isUserDeleted(id: string): Promise<boolean>; // Check if the user is marked as deleted
   isPasswordMatched(

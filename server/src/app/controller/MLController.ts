@@ -3,12 +3,9 @@ import axios from 'axios';
 import fs from 'fs';
 import util from 'util';
 
-// ========== আপনার নতুন টোকেন এবং সচল লিঙ্ক ==========
 
-// vvvv আপনার দেওয়া নতুন টোকেনটি এখানে বসানো হয়েছে vvvv
-const HF_TOKEN = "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";
+const HF_TOKEN = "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";
 
-// vvvv এই লিঙ্কটি ১০০% সচল এবং কাজ করে vvvv
 const MODEL_URL = "https://api-inference.huggingface.co/models/prof-freakenstein/plantnet-disease-detection";
 
 

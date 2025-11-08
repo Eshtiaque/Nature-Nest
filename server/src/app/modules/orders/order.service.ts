@@ -51,6 +51,7 @@ const createOrderIntoDB = async (order: Order) => {
   if (!updatedProduct) {
     throw new Error('Failed to update product inventory');
   }
+  console.log('Received Order:', order);
 
   return result;
 };
@@ -62,31 +63,38 @@ const getAllOrdersFromDB = async (email: string): Promise<Order[] | null> => {
 
   const result = await OrderModel.find({
     $or: [{ email: { $regex } }],
-  });
+  }).populate('productId', 'name');
   return result;
 };
 
 
 //get single order from database
 const getSingleOrderFromDB = async (_id: string) => {
-  const result = await OrderModel.findOne({ _id });
+  const result = await OrderModel.findOne({ _id }).populate('productId', 'name');
   return result;
 };
 
 
 
 /////////////////////////////////////////////////////////////////////////////////////
-const retrieveOrdersFromDb = async (email: string,): Promise<{ data: Order[] | null; message: string }> => {
-  if (email) {
-    const $regex = new RegExp(email, 'i');
-    const orders = await OrderModel.find({ email: { $regex } });
-    return {
-      data: orders,
-      message: 'Orders fetched successfully for user email!',
-    };
-  } else {
-    const orders = await OrderModel.find();
-    return { data: orders, message: 'Orders fetched successfully!' };
+// Retrieve orders based on email
+const retrieveOrdersFromDb = async (email: string): Promise<{ data: Order[] | null; message: string }> => {
+  try {
+    let orders;
+    if (email) {
+      const $regex = new RegExp(email, 'i');
+      orders = await OrderModel.find({ email: { $regex } }).populate('productId', 'name');
+      return {
+        data: orders,
+        message: 'Orders fetched successfully for user email!',
+      };
+    } else {
+      orders = await OrderModel.find().populate('productId', 'name');
+      return { data: orders, message: 'Orders fetched successfully!' };
+    }
+  } catch (error) {
+    console.error('Error retrieving orders');
+    return { data: null, message: 'Error retrieving orders' };
   }
 };
 

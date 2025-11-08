@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { OrderServices } from './order.service';
-import orderValidationSchema from './order.validation';
 import catchAsync from '../../utils/catchAsync';
 import sendResponse from '../../utils/sendResponse';
 import { StatusCodes } from 'http-status-codes';
@@ -10,8 +9,8 @@ import { StatusCodes } from 'http-status-codes';
 const createOrder = catchAsync(async (req, res) => {
  
     const orderData = req.body;
-    const parsedOrderData = orderValidationSchema.parse(orderData);
-    const result = await OrderServices.createOrderIntoDB(parsedOrderData);
+    // const parsedOrderData = orderValidationSchema.parse(orderData);
+    const result = await OrderServices.createOrderIntoDB(orderData);
 
     sendResponse(res,{
       statusCode:StatusCodes.OK,

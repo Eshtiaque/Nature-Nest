@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-expressions */
 /* eslint-disable no-undef */
 /* eslint-disable no-unused-vars */
 /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -45,7 +46,7 @@ const globallyErrorHandler: ErrorRequestHandler = (
   }
   else if (err?.name === 'ValidationError') {
     const simplifyError = handleVAlidationError(err)
-    statusCode = simplifyError?.stattus ,
+    statusCode = simplifyError?.statusCode ,
       message = simplifyError?.message,
       errorSource = simplifyError?.errorSources
   }
