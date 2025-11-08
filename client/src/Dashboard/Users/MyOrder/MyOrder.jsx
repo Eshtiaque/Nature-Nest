@@ -8,22 +8,30 @@ const MyOrder = () => {
     status: 'Shipped', // Current status
     items: [
       {
-        name: 'Green Tea Plant',
-        quantity: 2,
-        price: 300,
-        imageUrl: 'https://cdn.bdstall.com/product-image/giant_264802.jpg',
-      },
-      {
-        name: 'Green Tea Plant',
-        quantity: 2,
-        price: 300,
-        imageUrl: 'https://cdn.bdstall.com/product-image/giant_264802.jpg',
-      },
-      {
-        name: 'Honey Combo (4 Flavoured)',
+        id: 1,
+        name: 'Mango Tree',
+        price: 1500,
         quantity: 1,
-        price: 1490,
-        imageUrl: 'https://cdn.bdstall.com/product-image/giant_264802.jpg',
+        imageUrl: 'https://backyardcitrustrees.com/cdn/shop/files/Mango-Classic_a3c9aa09-4dc5-4b73-975f-c80607bef74f_669x669.jpg?v=1702661686',
+        category: 'Fruit Tree'
+      },
+      {
+        id: 2,
+        name: 'Apple Tree',
+        price: 1200,
+        quantity: 1,
+        imageUrl: 'https://onlineorchards.com/cdn/shop/products/granny1_edae09f8-feac-4066-b741-707586f2f3d2_345x@2x.jpg?v=1673300565',
+        url: '/fruit/green-apples',
+        category: 'Fruit Tree'
+      },
+      {
+        id: 3,
+        name: 'Fresh Oranges',
+        price: 1000,
+        quantity: 1,
+        imageUrl: 'https://cdn1.bloomingdesert.com/wp-content/uploads/2016/11/orange-tree-plant-care.jpg',
+        url: '/fruit/fresh-oranges',
+        category: 'Fruit Tree'
       },
     ],
     total: 2090,

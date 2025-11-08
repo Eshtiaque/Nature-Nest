@@ -1,12 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Request, Response } from "express";
 import { CartService } from "./cart.service";
+import { MyCart } from "./cart.model";
 
 export const CartController = {
   async addToCart(req: Request, res: Response) {
     try {
-      const { userId, productId, quantity } = req.body;
-      const result = await CartService.addToCart(userId, productId, quantity);
+      const { userEmail, productId, quantity } = req.body; // Use userEmail instead of userId
+      console.log("Received userEmail:", userEmail); 
+      const result = await CartService.addToCart(userEmail, productId, quantity); // Pass userEmail to the service
       res.status(200).json({
         success: true,
         message: "Product added to cart successfully!",
@@ -19,8 +21,14 @@ export const CartController = {
 
   async getCartByUser(req: Request, res: Response) {
     try {
-      const { userId } = req.params;
-      const cart = await CartService.getCartByUser(userId);
+      const { userEmail } = req.params;
+
+      // Validate email format (basic check, you can enhance this if needed)
+      if (!userEmail || !/\S+@\S+\.\S+/.test(userEmail)) {
+        return res.status(400).json({ success: false, message: "Invalid email format!" });
+      }
+
+      const cart = await CartService.getCartByUser(userEmail);
 
       if (!cart) {
         return res.status(404).json({ success: false, message: "Cart not found!" });
@@ -36,13 +44,28 @@ export const CartController = {
     }
   },
 
-  async clearCart(req: Request, res: Response) {
-    try {
-      const { userId } = req.params;
-      await CartService.clearCart(userId);
-      res.status(200).json({ success: true, message: "Cart cleared successfully!" });
-    } catch (err: any) {
-      res.status(500).json({ success: false, message: err.message });
+ // Clear the cart by userEmail
+ async clearCart(req: Request, res: Response) {
+  try {
+    const { userEmail, productId } = req.body;
+
+    const cart = await MyCart.findOne({ userEmail });
+
+    if (!cart) {
+      return res.status(404).json({ success: false, message: "Cart not found" });
     }
-  },
-};
+
+    // Remove the specific product from the products array
+    cart.products = cart.products.filter(
+      (product) => product.productId.toString() !== productId
+    );
+
+    // Save the updated cart
+    await cart.save();
+
+    return res.status(200).json({ success: true, message: "Product removed from cart", data: cart });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: "Failed to remove product from cart", error });
+  }
+}
+  };

@@ -26,6 +26,7 @@ import TrackOrder from '../Dashboard/Users/TrackOrder/TrackOrder'
 import Support from '../Dashboard/Users/Support/Support'
 import Refer from '../Dashboard/Users/Refer/Refer'
 import Favorites from '../Dashboard/Users/Favorites/Favorites'
+import AiImage from '../Components/AI image/AiImage'
 
 export const router = createBrowserRouter([
   {
@@ -38,7 +39,7 @@ export const router = createBrowserRouter([
         element: <Home />,
       },
       {
-        path: '/product',
+        path: 'products/:id',
         element: <SingleProduct />,
       },
       {
@@ -64,6 +65,10 @@ export const router = createBrowserRouter([
       {
         path: ':category/:subcategory',
         element: <CategoryPage />
+      },
+      {
+        path: '/ai',
+        element: <AiImage/>
       }
 
 

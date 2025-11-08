@@ -9,6 +9,9 @@ import Accordion from './Accordion/Accordion';
 import ProjectCount from './ProjectCount/ProjectCount';
 import TreeCaretaker from './TreeCaretaker/TreeCaretaker';
 import PlantSection from './PlantSection/PlantSection';
+import Fruit from './HomeCard/Fruit';
+import Vegetable from './HomeCard/Vegetable';
+import Seeds from './HomeCard/Seeds';
 
 const Home = () => {
     return (
@@ -18,18 +21,24 @@ const Home = () => {
 
             <ImageColumn />
             <HomeCard/>
-            {/* <HomeCard/> */}
-            <HomeCard/>
+            <Fruit/>
             <ImageColumn/>
-            <HomeCard/>
-            <HomeCard/>
+            <Vegetable/>
+            
+            <Seeds/>
+            {/* <HomeCard/> */}
+           
+            {/* <HomeCard/>
+            <HomeCard/> */}
 
 
             
            <div className='lg:space-y-24'>
+            
             <PlantSection/>
            <Accordion/>
             <ProjectCount/>
+            
             <TreeCaretaker/>
             <Newsletter/>
             <PartnerSlider/>

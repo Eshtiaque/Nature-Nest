@@ -5,8 +5,9 @@ const router = express.Router();
 
 // create or post a product
 router.post('/create-product',
-     ProductControllers.createProduct);
+    ProductControllers.createProduct);
 
+    
 // get all products
 router.get('/', ProductControllers.getAllProducts);
 
@@ -21,6 +22,8 @@ router.delete('/:productId',
 // update a single product
 router.put('/:productId', 
     ProductControllers.updateProduct);
+
+
 
 export const ProductRoute = router;
 

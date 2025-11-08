@@ -1,9 +1,17 @@
 import React from 'react';
 import FirstImage from '../Utilities/ImageColumn/FirstImage';
 import { image1 } from '../Utilities/ImageColumn/Image';
+import { useNavigate } from 'react-router-dom';
 
 const Modal = ({ isOpen, onClose, children }) => {
+  const navigate = useNavigate(); 
+
   if (!isOpen) return null;
+
+  const handleCloseAndRedirect = () => {
+    onClose(); 
+    navigate('/');
+  };
   
   return (
     <div className="fixed  inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 ">
@@ -31,6 +39,7 @@ const Modal = ({ isOpen, onClose, children }) => {
         {/* Close Button */}
         <button
           className="absolute z-20 top-10 right-10 text-3xl text-black hover:text-gray-900"
+          // onClick={handleCloseAndRedirect}
           onClick={onClose}
         >
           &#10005;

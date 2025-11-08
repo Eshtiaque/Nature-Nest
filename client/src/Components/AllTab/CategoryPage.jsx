@@ -1,246 +1,435 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { HiOutlineChevronDown } from 'react-icons/hi'; 
-
+import React, { useState, useEffect } from "react";
+import { Link, useParams } from "react-router-dom"; 
+import notGetTree from "/Assets/dashboard/notgetTree.png"
+import useAuth from "../../hooks/useAuth";
+import { toast } from "sonner";
+// To capture route parameters
 
 const CategoryPage = () => {
-    const { category } = useParams();
-    const [data, setData] = useState([]);
-    const [filteredData, setFilteredData] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [minPrice, setMinPrice] = useState(0);
-    const [maxPrice, setMaxPrice] = useState(1000); // Assuming 1000 is the maximum price
-    const [minQuantity, setMinQuantity] = useState(1);
-    const [maxQuantity, setMaxQuantity] = useState(100); // Assuming 100 is the maximum quantity
-    const [selectedSize, setSelectedSize] = useState('');
-    const [selectedQuantity, setSelectedQuantity] = useState('');
-    const [inStock, setInStock] = useState(false);
 
-    //filter system
-    const [isOpen, setIsOpen] = useState(false);
-    const [selected, setSelected] = useState('Filter By');
+     const { user} = useAuth();
+    const { category, subcategory } = useParams(); // Get category and subcategory from the URL
+    const [products, setProducts] = useState([]); // All products fetched from API
+    const [filteredProducts, setFilteredProducts] = useState([]); // Filtered products based on the category/subcategory
+    const [sortOption, setSortOption] = useState("default");
 
-    const toggleDropdown = () => setIsOpen(!isOpen);
+    // Filter state for the sidebar
+    const [filters, setFilters] = useState({
+        status: "",
+        level: "",
+        minPrice: 0,
+        maxPrice: 5000,
+        minQuantity: 1,
+        maxQuantity: 100,
+    });
 
-    const handleSelection = (selection) => {
-        setSelected(selection);
-        setIsOpen(false);
-    };
-
+    // Fetch products from the backend
     useEffect(() => {
-        const fetchData = async () => {
+        const fetchProducts = async () => {
             try {
-                setLoading(true);
-                const response = await fetch('/data.json');
-                if (!response.ok) throw new Error('Network response was not ok');
+                const response = await fetch("http://localhost:5000/api/v1/products");
                 const result = await response.json();
-                setData(result);
-                setFilteredData(result);
+                if (Array.isArray(result.data)) {
+                    setProducts(result.data); // Set products to state
+                } else {
+                    console.error("Data is not an array");
+                }
             } catch (error) {
-                setError(error.message);
-            } finally {
-                setLoading(false);
+                console.error("Failed to fetch products:", error);
             }
         };
-        fetchData();
+        fetchProducts();
     }, []);
 
-    const handleFilter = () => {
-        let filtered = data;
+    // Filter products when category, subcategory, or filters change
+    useEffect(() => {
+        let filtered = products;
+
+        // Filter by category
+        if (category) {
+            filtered = filtered.filter(
+                (product) => product.category.toLowerCase() === category.toLowerCase()
+            );
+        }
+
+        // Filter by subcategory
+        if (subcategory) {
+            filtered = filtered.filter(
+                (product) => product.subcategory.toLowerCase() === subcategory.toLowerCase()
+            );
+        }
+
+        // Filter by status
+        if (filters.status) {
+            filtered = filtered.filter(
+                (product) => product.status.toLowerCase() === filters.status.toLowerCase()
+            );
+        }
+
+        // Filter by level
+        if (filters.level) {
+            filtered = filtered.filter(
+                (product) => product.level.toLowerCase() === filters.level.toLowerCase()
+            );
+        }
 
         // Filter by price range
-        filtered = filtered.filter(product => product.price >= minPrice && product.price <= maxPrice);
+        filtered = filtered.filter(
+            (product) =>
+                product.price >= filters.minPrice && product.price <= filters.maxPrice
+        );
 
-        // Filter by size
-        if (selectedSize) {
-            filtered = filtered.filter(product => product.size === selectedSize);
+        // Filter by quantity range
+        filtered = filtered.filter(
+            (product) =>
+                product.quantity >= filters.minQuantity &&
+                product.quantity <= filters.maxQuantity
+        );
+
+        // Apply sorting
+        if (sortOption === "lowToHigh") {
+            filtered.sort((a, b) => a.price - b.price);
+        } else if (sortOption === "highToLow") {
+            filtered.sort((a, b) => b.price - a.price);
         }
 
-        // Filter by quantity
-        if (selectedQuantity) {
-            filtered = filtered.filter(product => product.quantity >= minQuantity && product.quantity <= maxQuantity);
-        }
+        setFilteredProducts(filtered); // Set filtered products to state
+    }, [category, subcategory, filters, products, sortOption]);
 
-        // Filter by In Stock status
-        if (inStock) {
-            filtered = filtered.filter(product => product.inStock);
-        }
-
-        setFilteredData(filtered);
+    // Handle filter change
+    const handleFilterChange = (e) => {
+        const { name, value } = e.target;
+        setFilters((prevFilters) => ({
+            ...prevFilters,
+            [name]: value,
+        }));
     };
 
-    if (loading) return <div>Loading...</div>;
-    if (error) return <div>Error: {error}</div>;
+    // Handle sorting option change
+    const handleSortChange = (e) => {
+        setSortOption(e.target.value);
+    };
 
+    const handleAddToCart = async (productId) => {
+        try {
+          // Check if user.email is available
+          const userEmail = user.email;
+          console.log('User email:', userEmail); // Log the email to verify it's correct
+      
+          if (!userEmail) {
+            toast.error("User email is not available.");
+            return;
+          }
+      
+          const response = await fetch("http://localhost:5000/api/v1/cart/add", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ userEmail, productId, quantity: 1 }),
+          });
+      
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Failed to add product to cart: ${errorText}`);
+          }
+      
+          const result = await response.json();
+          console.log(result);
+      
+         // Handle response based on success or failure
+    if (result.success === false) {
+        // If the product is already in the cart, show a warning
+        if (result.message && result.message === "Product is already in your cart!") {
+          toast.warn(result.message); // Display warning if product is already in cart
+        } else {
+          toast.error(result.message || "An error occurred while adding the product."); // Show error for other cases
+        }
+      } else {
+        console.log("Product added to cart:", result);
+        toast.success("Product added to cart!"); // Show success message when product is successfully added
+      }
+    } catch (error) {
+      console.error("Error adding product to cart:", error);
+      toast.error("An error occurred while adding product to cart."); // Show generic error if fetch fails
+    }
+      };
+      
+    
+    
+      
     return (
-        <div className="max-w-7xl mx-auto flex gap-6 py-6 relative z-10">
-            {/* Sidebar Filters */}
-            <aside className="w-1/4 h-full bg-white shadow-2xl p-6 relative z-50 rounded-lg ">
-                <h2 className="text-xl font-semibold mb-6 text-gray-800">Filter Products</h2>
+        <div className="container z-30  relative mx-auto  max-w-7xl p-4 flex">
+            {/* Filter Sidebar */}
+            <div className="w-1/4 p-6 border-r bg-green-50 rounded-xl border-gray-200">
+                <h2 className="text-2xl font-semibold mb-6 text-gray-800">Filter Products</h2>
+
+                {/* Status Filter */}
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Status
+                    </label>
+                    <div className="">
+                        <label className="inline-flex items-center mr-4">
+                            <input
+                                type="radio"
+                                name="status"
+                                value=""
+                                checked={filters.status === ""}
+                                onChange={handleFilterChange}
+                                className="form-radio radio radio-sm radio-success text-green-600 "
+                            />
+                            <span className="ml-2">All</span>
+                        </label>
+                        <label className="inline-flex items-center mr-4">
+                            <input
+                                type="radio"
+                                name="status"
+                                value="active"
+                                checked={filters.status === "active"}
+                                onChange={handleFilterChange}
+                                className="form-radio text-green-600 radio radio-sm radio-success"
+                                defaultChecked
+                            />
+                            <span className="ml-2">Active</span>
+                        </label>
+                        <label className="inline-flex items-center">
+                            <input
+                                type="radio"
+                                name="status"
+                                value="inactive"
+                                checked={filters.status === "inactive"}
+                                onChange={handleFilterChange}
+                                className="form-radio text-green-600 radio radio-sm radio-success"
+
+                            />
+                            <span className="ml-2">Inactive</span>
+                        </label>
+                    </div>
+                </div>
+
+                {/* Level Filter */}
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Level</label>
+                    <div>
+                        <label className="inline-flex items-center mr-4">
+                            <input
+                                type="radio"
+                                name="level"
+                                value=""
+                                checked={filters.level === ""}
+                                onChange={handleFilterChange}
+                                className="form-radio text-green-600 radio radio-sm radio-success"
+                            />
+                            <span className="ml-2">All</span>
+                        </label>
+                        <label className="inline-flex items-center mr-4">
+                            <input
+                                type="radio"
+                                name="level"
+                                value="premium"
+                                checked={filters.level === "premium"}
+                                onChange={handleFilterChange}
+                                className="form-radio text-green-600 radio radio-sm radio-success"
+                            />
+                            <span className="ml-2">Premium</span>
+                        </label>
+                        <label className="inline-flex items-center">
+                            <input
+                                type="radio"
+                                name="level"
+                                value="standard"
+                                checked={filters.level === "standard"}
+                                onChange={handleFilterChange}
+                                className="form-radio text-green-600 radio radio-sm radio-success"
+                            />
+                            <span className="ml-2">Standard</span>
+                        </label>
+                    </div>
+                </div>
 
                 {/* Price Range Filter */}
-                <div className="mb-6">
-                    <h3 className="text-lg font-medium text-gray-700">Price Range</h3>
-                    <div className="flex items-center justify-between mb-4">
-                        <span className="text-sm">Min: {minPrice}৳</span>
-                        <span className="text-sm">Max: {maxPrice}৳</span>
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Price Range</label>
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-semibold text-gray-700">
+                            Min: {filters.minPrice}
+                        </span>
+                        <span className="text-sm font-semibold text-gray-700">
+                            Max: {filters.maxPrice}
+                        </span>
                     </div>
                     <input
                         type="range"
+                        name="minPrice"
                         min="0"
-                        max="1000"
-                        value={minPrice}
-                        onChange={e => setMinPrice(Number(e.target.value))}
-                        className="w-full mb-4 range-success range range-xs"
+                        max="5000"
+                        value={filters.minPrice}
+                        onChange={handleFilterChange}
+                        className="range range-success range-xs"
                     />
                     <input
                         type="range"
+                        name="maxPrice"
                         min="0"
-                        max="1000"
-                        value={maxPrice}
-                        onChange={e => setMaxPrice(Number(e.target.value))}
-                        className="w-full range-success range range-xs"
+                        max="5000"
+                        value={filters.maxPrice}
+                        onChange={handleFilterChange}
+                        className="range range-success range-xs mt-2"
                     />
                 </div>
 
                 {/* Quantity Range Filter */}
-                <div className="mb-6">
-                    <h3 className="text-lg font-medium text-gray-700">Quantity Range</h3>
-                    <div className="flex items-center justify-between mb-4 400">
-                        <span className="text-sm">Min: {minQuantity}</span>
-                        <span className="text-sm">Max: {maxQuantity}</span>
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Quantity Range</label>
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-semibold text-gray-700">
+                            Min: {filters.minQuantity}
+                        </span>
+                        <span className="text-sm font-semibold text-gray-700">
+                            Max: {filters.maxQuantity}
+                        </span>
                     </div>
                     <input
                         type="range"
+                        name="minQuantity"
                         min="1"
                         max="100"
-                        value={minQuantity}
-                        onChange={e => setMinQuantity(Number(e.target.value))}
-                        className="w-full mb-4 range-success range range-xs "
+                        value={filters.minQuantity}
+                        onChange={handleFilterChange}
+                        className="range range-success range-xs"
                     />
-                    {/* <input type="range" min={0} max="100" value="40" className="range range-xs range-success" /> */}
-
                     <input
                         type="range"
+                        name="maxQuantity"
                         min="1"
                         max="100"
-                        value={maxQuantity}
-                        onChange={e => setMaxQuantity(Number(e.target.value))}
-                        className="w-full range-success range range-xs"
+                        value={filters.maxQuantity}
+                        onChange={handleFilterChange}
+                        className="range range-success mt-2 range-xs"
                     />
                 </div>
+            </div>
 
-                {/* Size Filters */}
-                <div className="mb-6">
-                    <h3 className="text-lg font-medium text-gray-700">Size</h3>
-                    <div className="mt-2 space-y-2">
-                        {['Small', 'Medium', 'Large'].map(size => (
-                            <label key={size} className="flex items-center">
-                                <input
-                                    type="radio"
-                                    name="size"
-                                    value={size}
-                                    checked={selectedSize === size}
-                                    onChange={() => setSelectedSize(size)}
-                                    className="mr-2 radio-success radio radio-sm"
-                                />
-                                <span className="text-gray-700">{size}</span>
-                            </label>
-                        ))}
-                    </div>
-                </div>
-
-                {/* In Stock Filter */}
-                <div className="mb-6">
-                    <h3 className="text-lg font-medium text-gray-700">Products</h3>
-                    <label className="flex items-center">
-                        <input
-                            type="checkbox"
-                            checked={inStock}
-                            onChange={() => setInStock(prev => !prev)}
-                            className="mr-2"
-                        />
-                        <span className="text-gray-700">  In Stock </span>
-                    </label>
-                </div>
-
-                {/* Filter Button */}
-                <button
-                    className="w-full bg-orange-500  py-2  mt-4  duration-300 hover:bg-orange-600 
-
-                    bg-gradient-to-r from-green-400 to-green-600 text-white font-semibold rounded-lg hover:scale-105 transform transition"
-                    onClick={handleFilter}
-                >
-                    Apply Filters
-                </button>
-            </aside>
-
-            {/* Products Grid */}
-            <div className="w-3/4 z-50">
-                <div className="flex justify-between items-center mb-4">
-                    <h1 className="text-2xl font-semibold capitalize">category: {category}</h1>
-                    <div className="dropdown dropdown-end">
-                        <div
-                            tabIndex={0}
-                            role="button"
-                            className=" px-3 py-1 rounded-xl bg-green-100 m-1 flex items-center space-x-2"
-                            onClick={toggleDropdown}
-                        >
-                            <span>Filter</span>
-                            <HiOutlineChevronDown className={`transform transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                        </div>
-
-                        {isOpen && (
-                            <ul tabIndex={0} className="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow">
-                                <li className='hover:rounded-xl'>
-                                    <a>Default</a>
-                                </li>
-                                <li className='hover:rounded-xl'>
-                                    <a>Price: Low to high</a>
-                                </li>
-                                <li className='hover:rounded-xl'>
-                                    <a>Price : High to Low</a>
-                                </li>
-                            </ul>
+            {/* Product Cards */}
+            <div className="w-3/4 px-4">
+                <div className="flex justify-between">
+                    <div className="">
+                        {/* Category Header */}
+                        <h1 className="text-3xl font-bold  text-gray-800">
+                            {category ? category.charAt(0).toUpperCase() + category.slice(1) : 'All Categories'}
+                        </h1>
+                        {subcategory && (
+                            <h2 className="text-lg font-semibold  mb-6 text-gray-700">
+                                {subcategory.charAt(0).toUpperCase() + subcategory.slice(1)}
+                            </h2>
                         )}
                     </div>
-
-
-                    {/* 
-                    
-                    
-                    */}
-
+                    <div className="flex items-center">
+                        <label htmlFor="sortBy" className="text-sm font-medium text-gray-700 mr-2">
+                            Sort By:
+                        </label>
+                        <select
+                            id="sortBy"
+                            name="sortBy"
+                            value={sortOption}
+                            onChange={handleSortChange}
+                            className="border border-gray-300 text-gray-800 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none"
+                        >
+                            <option value="default">Default</option>
+                            <option value="lowToHigh">Price: Low to High</option>
+                            <option value="highToLow">Price: High to Low</option>
+                        </select>
+                    </div>
                 </div>
-                <div className="grid grid-cols-4 gap-6 ">
-                    {filteredData.length > 0 ? (
-                        filteredData.map(product => (
-                            <div key={product.id} className="bg-white p-2 rounded-lg shadow-sm border">
-                                <Link to="/product">
-                                    <img src={product.images[0]} alt={product.name} className="w-full  object-cover rounded" />
-                                </Link>
-                                <h3 className="text-lg font-medium mt-2 mb-1">{product.name}</h3>
-                                <p className="text-sm text-gray-600">{product.code}</p>
-                                <div className="flex items-center mt-2">
-                                    <span className="text-lg font-bold text-gray-800">{product.price}৳</span>
-                                    {product.originalPrice && (
-                                        <span className="text-sm line-through text-gray-500 ml-2">{product.originalPrice}৳</span>
-                                    )}
+
+                <div className="max-w-7xl mt-2 mx-auto px-4 border-slate-300">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 ">
+                        {filteredProducts.length > 0 ? (
+                            filteredProducts.map((product) => (
+                                <div
+                                    key={product._id}
+                                    className="relative bg-white p-2 rounded-lg shadow-md border border-gray-200 hover:shadow-lg transition-shadow duration-300"
+                                >
+                                    {/* Dynamic Level Badge */}
+                                    <span
+                                        className={`absolute z-10 top-1 left-1 text-xs font-bold uppercase px-1  rounded shadow-sm ${product.level === "premium"
+                                            ? "bg-yellow-500 text-white"
+                                            : product.level === "standard"
+                                                ? "bg-blue-500 text-white"
+                                                : product.level === "basic"
+                                                    ? "bg-gray-400 text-white"
+                                                    : "bg-gray-300 text-gray-800"
+                                            }`}
+                                    >
+                                        {product.level.charAt(0).toUpperCase() + product.level.slice(1)}
+                                    </span>
+
+                                    {/* Product Image */}
+                                    <Link to={`/products/${product._id}`} className="block overflow-hidden rounded-lg">
+                                        <img
+                                            src={product.images?.[0] || "https://via.placeholder.com/150"}
+                                            alt={product.name || "Product"}
+                                            className="w-full h-40 object-cover rounded-lg hover:scale-105 transform transition duration-300"
+                                        />
+                                    </Link>
+
+                                    {/* Product Name */}
+                                    <h3 className="font-black text-lg mt-3 truncate text-gray-800">
+                                        {product.name}
+                                    </h3>
+
+                                    {/* Price Section */}
+                                    <div className="flex gap-2 items-center">
+                                        <p className=" text-sm mt-1
+                                           py- inline-block rounded">
+                                            Price:
+                                        </p>
+                                        <p className=" font-black text-2xl text-green-600">${product.price}</p>
+
+                                    </div>
+                                    
+
+                                    {/* Quantity */}
+                                    <p className="text-sm text-gray-700 mt-2">
+                                        Quantity: <span className="font-bold text-gray-800">{product.quantity}</span>
+                                    </p>
+
+                                    {/* Action Buttons */}
+                                    <div className="flex gap-2 mt-4">
+                                        {/* Buy Now Button */}
+                                        <Link
+                                         //to={`/product/${product._id}`}
+                                         to={"/order"}
+                                            className="flex-1 btn text-white rounded-lg btn-sm bg-gradient-to-r from-green-500 to-green-700 font-semibold hover:bg-green-600 hover:scale-105 transform transition"
+                                        >
+                                            Buy Now
+                                        </Link>
+
+                                        {/* Add to Cart Button */}
+                                        <button
+                                        onClick={() => handleAddToCart(product._id)}
+                                            className="flex-1 border border-green-500 text-green-500 btn-sm rounded-lg font-semibold hover:bg-green-100 hover:scale-105 transform transition"
+                                        >
+                                            Add Cart
+                                        </button>
+                                    </div>
                                 </div>
-                                <div className="flex gap-2 mt-4">
-                                    <button className="flex-1  text-white  rounded-lg 
-                                    btn-sm
-                                     bg-gradient-to-r from-green-400 to-green-600  font-semibold hover:scale-105 transform transition
-                                     ">Buy Now</button>
-                                    <button className="flex-1 border border-green-500 text-green-500  btn-sm rounded-lg">Add Cart</button>
-                                </div>
+                            ))
+                        ) : (
+                            <div className="col-span-full mt-24 flex-col flex items-center justify-center text-center ">
+                                <h1 className="text-3xl uppercase font-black">No items found</h1>
+                                <img className="w-96 h-96" src={notGetTree} alt="" />
                             </div>
-                        ))
-                    ) : (
-                        <div>No items found.</div>
-                    )}
+                        )}
+                    </div>
                 </div>
+
+
+
+
+
+
             </div>
         </div>
     );

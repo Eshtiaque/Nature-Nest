@@ -52,7 +52,7 @@ const AdminLinks = () => {
               <FaDollarSign />
               <span className="ml-2">Inventory</span>
             </NavLink>
-            <NavLink
+            {/* <NavLink
               to="/dashboard/settings"
               className={({ isActive }) =>
                 `flex flex-row items-center p-3 nav 
@@ -61,7 +61,7 @@ const AdminLinks = () => {
             >
               <FaCog />
               <span className="ml-2">Settings</span>
-            </NavLink>
+            </NavLink> */}
           </div>
         )}
       </div>
@@ -107,7 +107,7 @@ const AdminLinks = () => {
               <FaUsers />
               <span className="ml-2">Users</span>
             </NavLink>
-            <NavLink
+            {/* <NavLink
               to="/dashboard/analytics"
               className={({ isActive }) =>
                 `flex flex-row items-center p-3 nav 
@@ -116,7 +116,7 @@ const AdminLinks = () => {
             >
               <FaChartBar />
               <span className="ml-2">Analytics</span>
-            </NavLink>
+            </NavLink> */}
             <NavLink
               to="/dashboard/promotions"
               className={({ isActive }) =>
@@ -137,7 +137,7 @@ const AdminLinks = () => {
               <FaStar />
               <span className="ml-2">Review & Feedback</span>
             </NavLink>
-            <NavLink
+            {/* <NavLink
               to="/dashboard/reports"
               className={({ isActive }) =>
                 `flex flex-row items-center p-3 nav 
@@ -146,7 +146,7 @@ const AdminLinks = () => {
             >
               <FaFileAlt />
               <span className="ml-2">Reports</span>
-            </NavLink>
+            </NavLink> */}
           </div>
         )}
       </div>

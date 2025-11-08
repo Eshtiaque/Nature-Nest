@@ -1,29 +1,35 @@
 import React, { useState } from 'react';
+import { toast } from 'sonner';
 
 const OrderSection = () => {
     // Initial product data
     const [products, setProducts] = useState([
-        {
-            id: 1,
-            name: 'Wholesale Attar Package',
-            price: 4500,
-            quantity: 1,
-            imageUrl: "https://cdn.bdstall.com/product-image/giant_264802.jpg",
-        },
-        {
-            id: 2,
-            name: 'Honey Combo (4 Flavoured)',
-            price: 1490,
-            quantity: 1,
-            imageUrl: "https://cdn.bdstall.com/product-image/giant_264802.jpg",
-        },
-        {
-            id: 3,
-            name: 'Honey Combo (4 Flavoured)',
-            price: 1490,
-            quantity: 1,
-            imageUrl: "https://cdn.bdstall.com/product-image/giant_264802.jpg",
-        },
+      {
+        id: 1,
+        name: 'Mango Tree',
+        price: 1500,
+        quantity: 1,
+        imageUrl: 'https://backyardcitrustrees.com/cdn/shop/files/Mango-Classic_a3c9aa09-4dc5-4b73-975f-c80607bef74f_669x669.jpg?v=1702661686',
+        category: 'Fruit Tree'
+      },
+      {
+        id: 2,
+        name: 'Apple Tree',
+        price: 1200,
+        quantity: 1,
+        imageUrl: 'https://onlineorchards.com/cdn/shop/products/granny1_edae09f8-feac-4066-b741-707586f2f3d2_345x@2x.jpg?v=1673300565',
+        url: '/fruit/green-apples',
+        category: 'Fruit Tree'
+      },
+      {
+        id: 3,
+        name: 'Fresh Oranges',
+        price: 1000,
+        quantity: 1,
+        imageUrl: 'https://cdn1.bloomingdesert.com/wp-content/uploads/2016/11/orange-tree-plant-care.jpg',
+        url: '/fruit/fresh-oranges',
+        category: 'Fruit Tree'
+      },
         
 
 
@@ -56,6 +62,10 @@ const OrderSection = () => {
             0
         );
     };
+
+    const handlesSubmit =()=>{
+      toast.success("Order Confirm")
+    }
 
     return (
         <div className="container max-w-7xl mx-auto lg:p-4 md:p-4  z-10 p-4 relative ">
@@ -170,7 +180,9 @@ const OrderSection = () => {
       {/* Total Section */}
       <div className="sticky bottom-0 bg-white p-4 rounded-lg shadow-lg mt-6 text-right">
       <p className="font-xl text-sm  text-gray-800 ">Total: <span className='font-black text-2xl px-2'>{calculateTotal()}</span> TAKA</p>
-        <button className="bg-green-600 text-white py-3 px-6 mt-4 rounded-lg w-full  transition-transform transform hover:scale-105">
+        <button 
+        onClick={handlesSubmit}
+         className="bg-green-600 text-white py-3 px-6 mt-4 rounded-lg w-full  transition-transform transform hover:scale-105">
           Confirm Your Order Tk {calculateTotal()}
         </button>
       </div>

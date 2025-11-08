@@ -1,14 +1,15 @@
 import React from "react";
 import { image01, image02, image06, image07, image08, image09, image10, image11, image12, image13 } from "../../Utilities/ImageColumn/GalleryImage";
+import { Link } from "react-router-dom";
 
 const PlantSection = () => {
   return (
-    <section className="bg-white py-16 px-8 ">
+    <section className="bg-white py-16  px-8 ">
       <div className="max-w-7xl mx-auto gap-8  grid lg:grid-cols-2
       md:grid-cols-2 grid-cols-1
       items-center justify-between">
         {/* Left Content */}
-        <div className="lg:w-full">
+        <div className="lg:w-full ">
           <h3 className="text-black text-xl font-semibold mb-2">Plant shop.</h3>
           <h2 className="text-4xl font-bold mb-4">Why People Like Us Most</h2>
           <p className="text-gray-600 mb-6">
@@ -17,7 +18,7 @@ const PlantSection = () => {
 
           {/* Stats Section */}
           {/* Stats Section */}
-          <div className="grid grid-cols-2 gap-4 mb-6">
+          <div className="grid grid-cols-2 gap-4 mb-6 z-50 relative">
             <div className="bg-red-200 p-6 rounded-lg text-center ">
               <h4 className="text-3xl  font-black ext-green-600">10,000+</h4>
               <p className="text-gray-600 ">Seeds Distributed</p>
@@ -38,9 +39,12 @@ const PlantSection = () => {
 
 
           {/* Button */}
-          <button className="bg-green-600  text-white px-6 py-3 rounded-lg font-black">
+          <Link to={"/location"}>
+          <button  className="bg-green-600  text-white px-6 py-3 rounded-lg font-black">
             Learn more →
           </button>
+          </Link>
+         
         </div>
 
         {/* Right: Plant Images */}

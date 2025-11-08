@@ -4,13 +4,13 @@ import { Link } from 'react-router-dom';
 const MiniCard = () => {
   // Array of products with name, image, and URL
   const products = [
-    { name: 'Trees', image: '/Assets/ExtraPic/final.jpg', url: '/attar' },
-    { name: 'Flowers', image: '/Assets/ExtraPic/flower.jpg', url: '/backpack' },
-    { name: 'Green Plants', image: '/Assets/ExtraPic/green.jpg', url: '/combo-packs' },
-    { name: 'Fruits', image: '/Assets/ExtraPic/Fruit_Trees.jpg', url: '/hooded-jacket' },
-    { name: 'Vegetable', image: '/Assets/ExtraPic/kohl-3722517_640.jpg', url: '/padding-jacket' },
-    { name: 'seeds', image: '/Assets/ExtraPic/seeds.jpg', url: '/panjabi' },
-    { name: 'Other', image: '/Assets/ExtraPic/others.png', url: '/polo-shirt' },
+    { name: 'Trees', image: '/Assets/ExtraPic/final.jpg', url: '/trees' },
+    { name: 'Flowers', image: '/Assets/ExtraPic/flower.jpg', url: '/flowers' },
+    { name: 'Green Plants', image: '/Assets/ExtraPic/green.jpg', url: '/green-plants' },
+    { name: 'Fruits', image: '/Assets/ExtraPic/Fruit_Trees.jpg', url: '/fruits' },
+    { name: 'Vegetable', image: '/Assets/ExtraPic/kohl-3722517_640.jpg', url: '/vegetables' },
+    { name: 'seeds', image: '/Assets/ExtraPic/seeds.jpg', url: '/seeds' },
+    { name: 'Other', image: '/Assets/ExtraPic/others.png', url: '/others' },
     // { name: 'T-Shirt & Jersey', image: '/Assets/grassTob2.jpg', url: '/tshirt-jersey' },
     // { name: 'Trousers', image: '/Assets/vaseGrass.jpg', url: '/trousers' },
     // { name: 'Trousers', image: '/Assets/4grass.jpg', url: '/trousers' },

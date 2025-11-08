@@ -1,4 +1,5 @@
 import { Router } from "express";
+import multer from 'multer';
 import { UserRoutes } from "../app/modules/User/user.route";
 import { CustomerRoutes } from "../app/modules/Ucustomer/ucustomer.route";
 import { AdminRoutes } from "../app/modules/Admin/Admin.router";
@@ -7,7 +8,23 @@ import { OrderRoute } from "../app/modules/orders/order.route";
 import { CartRoutes } from "../app/modules/Cart/cart.route";
 import { ReviewRoutes } from "../app/modules/Review/Review.route";
 
+
+import { classifyDiseaseController } from '../app/controller/MLController'; 
+
+
 const router = Router();
+
+const upload = multer({ dest: 'uploads/' });
+
+// =======================================================
+// *** 1. new ML classification root ***
+router.post(
+    '/classify-disease', 
+    upload.single('leafImage'), 
+    classifyDiseaseController
+);
+// =======================================================
+
 
 const moduleRoutes = [
     {
