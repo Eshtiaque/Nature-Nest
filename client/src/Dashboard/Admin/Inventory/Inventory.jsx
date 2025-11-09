@@ -29,7 +29,7 @@ const Inventory = () => {
     useEffect(() => {
         const fetchProducts = async () => {
             try {
-                const response = await fetch('http://localhost:5000/api/v1/products');
+                const response = await fetch('https://nature-nest-backend.onrender.com/api/v1/products');
                 const data = await response.json();
                 console.log(data);
 
@@ -50,25 +50,25 @@ const Inventory = () => {
         fetchProducts();
     }, []);
 
-  // Handle product updates (real-time)
-  const handleProductUpdate = (updatedProduct) => {
-    // Update the products state
-    const updatedProducts = products.map((product) =>
-        product._id === updatedProduct._id ? updatedProduct : product
-    );
+    // Handle product updates (real-time)
+    const handleProductUpdate = (updatedProduct) => {
+        // Update the products state
+        const updatedProducts = products.map((product) =>
+            product._id === updatedProduct._id ? updatedProduct : product
+        );
 
-    setProducts(updatedProducts);
+        setProducts(updatedProducts);
 
-   
-    if (activeCategory === 'All') {
-        setFilteredProducts(updatedProducts);
-    } else {
-        setFilteredProducts(updatedProducts.filter((product) => product.category === activeCategory));
-    }
 
-    // Show success toast
-    toast.success('Product updated successfully!');
-};
+        if (activeCategory === 'All') {
+            setFilteredProducts(updatedProducts);
+        } else {
+            setFilteredProducts(updatedProducts.filter((product) => product.category === activeCategory));
+        }
+
+        // Show success toast
+        toast.success('Product updated successfully!');
+    };
 
     const handleCategoryChange = (category) => {
         setActiveCategory(category);
@@ -112,7 +112,7 @@ const Inventory = () => {
 
         if (result.isConfirmed) {
             try {
-                const response = await fetch(`http://localhost:5000/api/v1/products/${productId}`, {
+                const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/products/${productId}`, {
                     method: 'DELETE',
                 });
 

@@ -14,7 +14,7 @@ const SearchComponent = () => {
 
     setIsLoading(true);
     try {
-      const response = await fetch(`http://localhost:5000/api/v1/products?searchTerm=${searchTerm}`);
+      const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/products?searchTerm=${searchTerm}`);
       const result = await response.json();
       if (result.success && Array.isArray(result.data)) {
         setProducts(result.data);

@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 
-const API_URL = "http://localhost:5000/api/v1/classify-disease";
+const API_URL = "https://nature-nest-backend.onrender.com/api/v1/classify-disease";
+//  https://nature-nest-backend.onrender.com/
+// http://localhost:5000
 
 const AiImage = () => {
   const [selectedFile, setSelectedFile] = useState(null);

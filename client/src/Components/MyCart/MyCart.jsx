@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify'; // Assuming you're using 'react-toastify' for notifications
 import useAuth from '../../hooks/useAuth';
 
-const CartSection = ({  customClass = '' }) => {
-  const {user}= useAuth();
-  const userEmail= user?.email;
+const CartSection = ({ customClass = '' }) => {
+  const { user } = useAuth();
+  const userEmail = user?.email;
   console.log(userEmail);
   const [products, setProducts] = useState([]);
   const [totalPrice, setTotalPrice] = useState(0);
@@ -13,9 +13,9 @@ const CartSection = ({  customClass = '' }) => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await fetch(`http://localhost:5000/api/v1/cart/${userEmail}`);
+        const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/cart/${userEmail}`);
         const result = await response.json();
-        console.log(result); 
+        console.log(result);
         if (result.success && result.data && Array.isArray(result.data.products)) {
           setProducts(result.data.products);
           console.log(result.data.products);
@@ -45,7 +45,7 @@ const CartSection = ({  customClass = '' }) => {
 
     // Update the quantity in the backend
     try {
-      const response = await fetch(`http://localhost:5000/api/v1/cart/updateQuantity`, {
+      const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/cart/updateQuantity`, {
         method: 'PATCH',
         body: JSON.stringify({
           userEmail,
@@ -77,7 +77,7 @@ const CartSection = ({  customClass = '' }) => {
 
     // Update the quantity in the backend
     try {
-      const response = await fetch(`http://localhost:5000/api/v1/cart/updateQuantity`, {
+      const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/cart/updateQuantity`, {
         method: 'PATCH',
         body: JSON.stringify({
           userEmail,
@@ -97,19 +97,19 @@ const CartSection = ({  customClass = '' }) => {
     }
   };
 
-  //fetch(`http://localhost:5000/api/v1/cart/${userEmail}`,
+  //fetch(`https://nature-nest-backend.onrender.com/api/v1/cart/${userEmail}`,
 
   // Function to remove product from the cart
   const handleRemove = async (productId) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/v1/cart/${userEmail}`, {
+      const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/cart/${userEmail}`, {
         method: 'DELETE',
         body: JSON.stringify({ userEmail, productId }),
         headers: {
           'Content-Type': 'application/json',
         },
       });
-  
+
       const result = await response.json();
       if (result.success) {
         // Update the products state to reflect the removed product
@@ -125,8 +125,8 @@ const CartSection = ({  customClass = '' }) => {
       toast.error('Error removing product');
     }
   };
-  
-  
+
+
 
   // Calculate the total price
   const calculateTotal = (products) => {

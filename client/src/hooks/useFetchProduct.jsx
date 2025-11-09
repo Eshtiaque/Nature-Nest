@@ -10,7 +10,7 @@ const useFetchProduct = (id) => {
         const fetchProduct = async () => {
             if (!id) return;
             try {
-                const response = await fetch(`http://localhost:5000/api/v1/products/${id}`);
+                const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/products/${id}`);
                 if (!response.ok) {
                     throw new Error('Product not found');
                 }

@@ -76,7 +76,7 @@ const SignupForm = ({ onSwitchToLogin, onClose }) => {
       };
 
       // Step 5: Send the customer data to the backend
-      const response = await fetch('http://localhost:5000/api/v1/users/create-customer', {
+      const response = await fetch('https://nature-nest-backend.onrender.com/api/v1/users/create-customer', {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -90,8 +90,8 @@ const SignupForm = ({ onSwitchToLogin, onClose }) => {
         toast.success('Sign-up successful!');
         navigate('/'); // Redirect to the home page
       } else {
-       // throw new Error('Failed to save user to backend');
-       toast.success('Sign-up successful!');
+        // throw new Error('Failed to save user to backend');
+        toast.success('Sign-up successful!');
       }
     } catch (error) {
       console.error('Sign-Up Failed:', error.message);

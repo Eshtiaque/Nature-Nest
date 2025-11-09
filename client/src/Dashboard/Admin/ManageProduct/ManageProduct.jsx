@@ -14,90 +14,90 @@ const ManageProduct = () => {
         setValue,
         reset,
         formState: { errors },
-      } = useForm();
-      const [uploadedImages, setUploadedImages] = useState([]);
-      const [imagePreviews, setImagePreviews] = useState([]);
-    
-      const quantity = watch("quantity", 0);
-    
-      // Handle file input change and update image previews
-      const handleImageChange = async (e) => {
+    } = useForm();
+    const [uploadedImages, setUploadedImages] = useState([]);
+    const [imagePreviews, setImagePreviews] = useState([]);
+
+    const quantity = watch("quantity", 0);
+
+    // Handle file input change and update image previews
+    const handleImageChange = async (e) => {
         const files = Array.from(e.target.files).slice(0, 5 - imagePreviews.length); // Limit to 5 images total
         const newImagePreviews = files.map((file) => URL.createObjectURL(file));
         setImagePreviews((prevPreviews) => [...prevPreviews, ...newImagePreviews]);
-    
+
         // Upload images to ImageBB
-  const uploadedImageUrls = await uploadImages(files);
-  setUploadedImages((prevImages) => [...prevImages, ...uploadedImageUrls]);
-  setValue("images", [...uploadedImages, ...uploadedImageUrls]);  // Update images in form state
-      };
-    
-      // Upload images to ImageBB API
-      const uploadImages = async (files) => {
+        const uploadedImageUrls = await uploadImages(files);
+        setUploadedImages((prevImages) => [...prevImages, ...uploadedImageUrls]);
+        setValue("images", [...uploadedImages, ...uploadedImageUrls]);  // Update images in form state
+    };
+
+    // Upload images to ImageBB API
+    const uploadImages = async (files) => {
         const imgbbAPIKey = "d23f6d59c28d5f1eb526e5d2f6dc56da";  // Replace with your actual API key
         const uploadedImageUrls = [];
-    
+
         for (let i = 0; i < files.length; i++) {
-          const formData = new FormData();
-          formData.append("image", files[i]);
-    
-          const response = await fetch(
-            `https://api.imgbb.com/1/upload?key=${imgbbAPIKey}`,
-            {
-              method: "POST",
-              body: formData,
+            const formData = new FormData();
+            formData.append("image", files[i]);
+
+            const response = await fetch(
+                `https://api.imgbb.com/1/upload?key=${imgbbAPIKey}`,
+                {
+                    method: "POST",
+                    body: formData,
+                }
+            );
+
+            const data = await response.json();
+            if (data.success) {
+                uploadedImageUrls.push(data.data.url);
             }
-          );
-    
-          const data = await response.json();
-          if (data.success) {
-            uploadedImageUrls.push(data.data.url);
-          }
         }
         return uploadedImageUrls;
-      };
-    
-      // Submit the form data
-      const onSubmit = async (data) => {
+    };
+
+    // Submit the form data
+    const onSubmit = async (data) => {
         try {
-          console.log("Form Data Before Submission:", data);
-          console.log("Uploaded Images State:", uploadedImages);
-      
-          if (uploadedImages.length > 0) {
-            data.images = uploadedImages;
-          }
-      
-          const response = await fetch(
-            "http://localhost:5000/api/v1/products/create-product",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify(data),
+            console.log("Form Data Before Submission:", data);
+            console.log("Uploaded Images State:", uploadedImages);
+
+            if (uploadedImages.length > 0) {
+                data.images = uploadedImages;
             }
-          );
-      
-          console.log("Server Response Status:", response.status);
-      
-          const result = await response.json();
-          console.log("Server Response Body:", result);
-      
-          if (result.success) {
-            toast.success("Product has been created!");
-            reset(); // Reset the form fields
-            setUploadedImages([]); 
-            setImagePreviews([]);
-          } else {
-            console.error("Error adding product:", result.message);
-            toast.error(result.message || "Failed to add product. Please try again.");
-          }
+
+            const response = await fetch(
+                "https://nature-nest-backend.onrender.com/api/v1/products/create-product",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(data),
+                }
+            );
+
+            console.log("Server Response Status:", response.status);
+
+            const result = await response.json();
+            console.log("Server Response Body:", result);
+
+            if (result.success) {
+                toast.success("Product has been created!");
+                reset(); // Reset the form fields
+                setUploadedImages([]);
+                setImagePreviews([]);
+            } else {
+                console.error("Error adding product:", result.message);
+                toast.error(result.message || "Failed to add product. Please try again.");
+            }
         } catch (error) {
-          console.error("Submission Error:", error);
-          toast.error("Something went wrong. Please try again.");
+            console.error("Submission Error:", error);
+            toast.error("Something went wrong. Please try again.");
         }
-      };
-    
+    };
+
 
     return (
         <div className="flex flex-col gap-2 md:flex-row justify-center items-start space-x-0 md:space-x-8">

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useParams } from "react-router-dom"; 
+import { Link, useParams } from "react-router-dom";
 import notGetTree from "/Assets/dashboard/notgetTree.png"
 import useAuth from "../../hooks/useAuth";
 import { toast } from "sonner";
@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 const CategoryPage = () => {
 
-     const { user} = useAuth();
+    const { user } = useAuth();
     const { category, subcategory } = useParams(); // Get category and subcategory from the URL
     const [products, setProducts] = useState([]); // All products fetched from API
     const [filteredProducts, setFilteredProducts] = useState([]); // Filtered products based on the category/subcategory
@@ -27,7 +27,7 @@ const CategoryPage = () => {
     useEffect(() => {
         const fetchProducts = async () => {
             try {
-                const response = await fetch("http://localhost:5000/api/v1/products");
+                const response = await fetch("https://nature-nest-backend.onrender.com/api/v1/products");
                 const result = await response.json();
                 if (Array.isArray(result.data)) {
                     setProducts(result.data); // Set products to state
@@ -112,52 +112,52 @@ const CategoryPage = () => {
 
     const handleAddToCart = async (productId) => {
         try {
-          // Check if user.email is available
-          const userEmail = user.email;
-          console.log('User email:', userEmail); // Log the email to verify it's correct
-      
-          if (!userEmail) {
-            toast.error("User email is not available.");
-            return;
-          }
-      
-          const response = await fetch("http://localhost:5000/api/v1/cart/add", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ userEmail, productId, quantity: 1 }),
-          });
-      
-          if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`Failed to add product to cart: ${errorText}`);
-          }
-      
-          const result = await response.json();
-          console.log(result);
-      
-         // Handle response based on success or failure
-    if (result.success === false) {
-        // If the product is already in the cart, show a warning
-        if (result.message && result.message === "Product is already in your cart!") {
-          toast.warn(result.message); // Display warning if product is already in cart
-        } else {
-          toast.error(result.message || "An error occurred while adding the product."); // Show error for other cases
+            // Check if user.email is available
+            const userEmail = user.email;
+            console.log('User email:', userEmail); // Log the email to verify it's correct
+
+            if (!userEmail) {
+                toast.error("User email is not available.");
+                return;
+            }
+
+            const response = await fetch("https://nature-nest-backend.onrender.com/api/v1/cart/add", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ userEmail, productId, quantity: 1 }),
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`Failed to add product to cart: ${errorText}`);
+            }
+
+            const result = await response.json();
+            console.log(result);
+
+            // Handle response based on success or failure
+            if (result.success === false) {
+                // If the product is already in the cart, show a warning
+                if (result.message && result.message === "Product is already in your cart!") {
+                    toast.warn(result.message); // Display warning if product is already in cart
+                } else {
+                    toast.error(result.message || "An error occurred while adding the product."); // Show error for other cases
+                }
+            } else {
+                console.log("Product added to cart:", result);
+                toast.success("Product added to cart!"); // Show success message when product is successfully added
+            }
+        } catch (error) {
+            console.error("Error adding product to cart:", error);
+            toast.error("An error occurred while adding product to cart."); // Show generic error if fetch fails
         }
-      } else {
-        console.log("Product added to cart:", result);
-        toast.success("Product added to cart!"); // Show success message when product is successfully added
-      }
-    } catch (error) {
-      console.error("Error adding product to cart:", error);
-      toast.error("An error occurred while adding product to cart."); // Show generic error if fetch fails
-    }
-      };
-      
-    
-    
-      
+    };
+
+
+
+
     return (
         <div className="container z-30  relative mx-auto  max-w-7xl p-4 flex">
             {/* Filter Sidebar */}
@@ -388,7 +388,7 @@ const CategoryPage = () => {
                                         <p className=" font-black text-2xl text-green-600">${product.price}</p>
 
                                     </div>
-                                    
+
 
                                     {/* Quantity */}
                                     <p className="text-sm text-gray-700 mt-2">
@@ -399,8 +399,8 @@ const CategoryPage = () => {
                                     <div className="flex gap-2 mt-4">
                                         {/* Buy Now Button */}
                                         <Link
-                                         //to={`/product/${product._id}`}
-                                         to={"/order"}
+                                            //to={`/product/${product._id}`}
+                                            to={"/order"}
                                             className="flex-1 btn text-white rounded-lg btn-sm bg-gradient-to-r from-green-500 to-green-700 font-semibold hover:bg-green-600 hover:scale-105 transform transition"
                                         >
                                             Buy Now
@@ -408,7 +408,7 @@ const CategoryPage = () => {
 
                                         {/* Add to Cart Button */}
                                         <button
-                                        onClick={() => handleAddToCart(product._id)}
+                                            onClick={() => handleAddToCart(product._id)}
                                             className="flex-1 border border-green-500 text-green-500 btn-sm rounded-lg font-semibold hover:bg-green-100 hover:scale-105 transform transition"
                                         >
                                             Add Cart

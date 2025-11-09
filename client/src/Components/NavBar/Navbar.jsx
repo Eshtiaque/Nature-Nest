@@ -23,7 +23,7 @@ const Navbar = () => {
 
     // const fetchCartData = async (email) => {
     //     try {
-    //       const response = await fetch(`http://localhost:5000/api/v1/cart/${email}`);
+    //       const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/cart/${email}`);
     //       const result = await response.json();
     //       if (result.success) {
     //         setCartData(result.data);
@@ -42,7 +42,7 @@ const Navbar = () => {
     //     }
     //   }, [isModalOpen]);
 
- 
+
 
     console.log(displayPhoto);
 
@@ -86,20 +86,20 @@ const Navbar = () => {
                     <div className="flex justify-between items-center">
 
                         <div className="block lg:hidden md:block">
-                            <SearchBar  />
+                            <SearchBar />
 
                         </div>
                         <Link to={"/ai"}>
                             <div className="tooltip tooltip- tooltip-bottom" data-tip="Click to open disease detection camera">
                                 <button
                                     className="flex justify-center items-center"
-                                    
+
                                 >
                                     <AiTwotoneCamera className="text-4xl me-4 font-black rounded-lg bg-green-300 p-2" />
                                 </button>
 
                                 {/* Tooltip Component */}
-                               
+
                             </div>
                         </Link>
 

@@ -23,7 +23,7 @@ const SingleProduct = () => {
         // Fetch product data from API
         const fetchProduct = async () => {
             try {
-                const response = await fetch(`http://localhost:5000/api/v1/products/${id}`);
+                const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/products/${id}`);
                 const data = await response.json();
                 setProduct(data.data);
             } catch (error) {
@@ -49,48 +49,48 @@ const SingleProduct = () => {
 
     const handleAddToCart = async (productId) => {
         try {
-          // Check if user.email is available
-          const userEmail = user.email;
-          console.log('User email:', userEmail); // Log the email to verify it's correct
-      
-          if (!userEmail) {
-            toast.error("User email is not available.");
-            return;
-          }
-      
-          const response = await fetch("http://localhost:5000/api/v1/cart/add", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ userEmail, productId, quantity: 1 }),
-          });
-      
-          if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`Failed to add product to cart: ${errorText}`);
-          }
-      
-          const result = await response.json();
-          console.log(result);
-      
-         // Handle response based on success or failure
-    if (result.success === false) {
-        // If the product is already in the cart, show a warning
-        if (result.message && result.message === "Product is already in your cart!") {
-          toast.warn(result.message); // Display warning if product is already in cart
-        } else {
-          toast.error(result.message || "An error occurred while adding the product."); // Show error for other cases
+            // Check if user.email is available
+            const userEmail = user.email;
+            console.log('User email:', userEmail); // Log the email to verify it's correct
+
+            if (!userEmail) {
+                toast.error("User email is not available.");
+                return;
+            }
+
+            const response = await fetch("https://nature-nest-backend.onrender.com/api/v1/cart/add", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ userEmail, productId, quantity: 1 }),
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`Failed to add product to cart: ${errorText}`);
+            }
+
+            const result = await response.json();
+            console.log(result);
+
+            // Handle response based on success or failure
+            if (result.success === false) {
+                // If the product is already in the cart, show a warning
+                if (result.message && result.message === "Product is already in your cart!") {
+                    toast.warn(result.message); // Display warning if product is already in cart
+                } else {
+                    toast.error(result.message || "An error occurred while adding the product."); // Show error for other cases
+                }
+            } else {
+                console.log("Product added to cart:", result);
+                toast.success("Product added to cart!"); // Show success message when product is successfully added
+            }
+        } catch (error) {
+            console.error("Error adding product to cart:", error);
+            toast.error("An error occurred while adding product to cart."); // Show generic error if fetch fails
         }
-      } else {
-        console.log("Product added to cart:", result);
-        toast.success("Product added to cart!"); // Show success message when product is successfully added
-      }
-    } catch (error) {
-      console.error("Error adding product to cart:", error);
-      toast.error("An error occurred while adding product to cart."); // Show generic error if fetch fails
-    }
-      };
+    };
 
     return (
         <div className="relative">
@@ -182,9 +182,9 @@ const SingleProduct = () => {
                         </div>
                     </div>
                     <div className="flex space-x-6  mt-12">
-                        <button 
-                        onClick={() => handleAddToCart(product._id)}
-                        className="flex-1 bg-green-700 font-bold text-white py-3 rounded-lg">
+                        <button
+                            onClick={() => handleAddToCart(product._id)}
+                            className="flex-1 bg-green-700 font-bold text-white py-3 rounded-lg">
                             Add to cart
                         </button>
                         <Link to="/order" className="btn flex-1 text-green-700 border-1 border font-bold border-green-700 py-3 rounded-lg hover:bg-green-700 hover:text-white">
@@ -194,7 +194,7 @@ const SingleProduct = () => {
                 </div>
             </div>
             <ProductDescription product={product} />
-            <RelatedProducts category={product.category}/>
+            <RelatedProducts category={product.category} />
             <CustomerReviews />
             <SideImage />
         </div>

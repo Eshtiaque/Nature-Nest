@@ -8,7 +8,7 @@ const RelatedProducts = ({ category }) => {
         // Fetch related products based on the category prop
         const fetchRelatedProducts = async () => {
             try {
-                const response = await fetch(`http://localhost:5000/api/v1/products?category=${category}`);
+                const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/products?category=${category}`);
                 const data = await response.json();
                 setRelatedProducts(data.data); // Assuming the response contains the related products array
             } catch (error) {
@@ -65,12 +65,12 @@ const RelatedProducts = ({ category }) => {
 
                                     <span className="line-through text-sm text-slate-500">{product.discountPrice}</span>
 
-                                    
+
 
                                 </div>
 
                                 <p className=" text-md text-slate-500">
-                                        Quantity : {product.quantity}</p>
+                                    Quantity : {product.quantity}</p>
 
                                 {/* Buy Now Button */}
                                 <div className="card-actions justify-end">
