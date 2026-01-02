@@ -1,13 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Link, useParams } from "react-router-dom";
 import notGetTree from "/Assets/dashboard/notgetTree.png"
 import useAuth from "../../hooks/useAuth";
 import { toast } from "sonner";
+import { CartContext } from "../NavBar/CartContext";
 // To capture route parameters
 
 const CategoryPage = () => {
 
     const { user } = useAuth();
+    const { fetchCartData } = useContext(CartContext);
     const { category, subcategory } = useParams(); // Get category and subcategory from the URL
     const [products, setProducts] = useState([]); // All products fetched from API
     const [filteredProducts, setFilteredProducts] = useState([]); // Filtered products based on the category/subcategory
@@ -30,7 +32,7 @@ const CategoryPage = () => {
                 const response = await fetch("https://nature-nest-backend.onrender.com/api/v1/products");
                 const result = await response.json();
                 if (Array.isArray(result.data)) {
-                    setProducts(result.data); // Set products to state
+                    setProducts(result.data); 
                 } else {
                     console.error("Data is not an array");
                 }
@@ -135,20 +137,21 @@ const CategoryPage = () => {
             }
 
             const result = await response.json();
-            console.log(result);
+console.log("Server Response:", result);
 
-            // Handle response based on success or failure
-            if (result.success === false) {
-                // If the product is already in the cart, show a warning
-                if (result.message && result.message === "Product is already in your cart!") {
-                    toast.warn(result.message); // Display warning if product is already in cart
-                } else {
-                    toast.error(result.message || "An error occurred while adding the product."); // Show error for other cases
-                }
-            } else {
-                console.log("Product added to cart:", result);
-                toast.success("Product added to cart!"); // Show success message when product is successfully added
-            }
+// ১. সবার আগে 'data' ফিল্ড চেক করুন (যেহেতু এখানে আসল খবর আছে)
+if (result.data === "Product is already in your cart!") {
+    toast.warning("This item is already in your cart!"); 
+} 
+// ২. যদি ডাটা অন্য কিছু হয় এবং সাকসেস ট্রু হয়
+else if (result.success === true) {
+    toast.success("Product added to cart successfully!");
+    fetchCartData(); // রিয়েল-টাইম আপডেট করবে
+} 
+// ৩. অন্য কোনো এরর হলে
+else {
+    toast.error(result.message || "Something went wrong!");
+}
         } catch (error) {
             console.error("Error adding product to cart:", error);
             toast.error("An error occurred while adding product to cart."); // Show generic error if fetch fails
@@ -385,7 +388,7 @@ const CategoryPage = () => {
                                            py- inline-block rounded">
                                             Price:
                                         </p>
-                                        <p className=" font-black text-2xl text-green-600">${product.price}</p>
+                                        <p className=" font-black text-2xl text-green-600">{product.price}<small className="text-sm font-thin text-black">Tk</small></p>
 
                                     </div>
 

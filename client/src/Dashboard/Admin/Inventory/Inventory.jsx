@@ -177,7 +177,7 @@ const Inventory = () => {
                                 <p className="text-sm text-gray-500 mt-1">{product.subCategory}</p>
                                 <div className="flex justify-between items-center mt-2">
                                     <span className="text-green-600 text-3xl font-semibold">{product.price}
-                                        <span className="text-green-600 text-sm ms-1">Taka</span>
+                                        <span className="text-green-600 text-sm ms-1">Tk</span>
                                     </span>
                                     {product.originalPrice && (
                                         <span className="text-sm line-through text-gray-400">{product.originalPrice}</span>

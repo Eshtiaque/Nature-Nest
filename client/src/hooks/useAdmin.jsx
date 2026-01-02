@@ -33,7 +33,8 @@ const useAdmin = () => {
 
     useEffect(() => {
         // Define the admin Gmail email
-        const adminEmail = "sajidxoxo60@gmail.com"; // Change this to your admin Gmail
+        // userEmail = est.ahmed888@gmail.com
+        const adminEmail = "sajidxoxo60@gmail.com"; 
 
         // Check if the logged-in user's email matches the admin's email
         if (userEmail === adminEmail) {

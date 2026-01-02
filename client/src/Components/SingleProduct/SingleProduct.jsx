@@ -1,5 +1,6 @@
 // src/SingleProduct.js
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
+import { toast } from "sonner";
 import { useParams } from 'react-router-dom';
 import ProductDescription from './ProductDescription';
 import RelatedProducts from './RelatedProducts';
@@ -11,9 +12,13 @@ import { image1, image2 } from '../Utilities/ImageColumn/Image';
 import FirstImage from '../Utilities/ImageColumn/FirstImage';
 import { Link } from 'react-router-dom';
 import useFetchProduct from '../../hooks/useFetchProduct';
+import { CartContext } from '../NavBar/CartContext';
+import { AuthContext } from '../../providers/AuthProvider';
 
 const SingleProduct = () => {
+    const { user } = useContext(AuthContext);
     const { id } = useParams(); // Get the product ID from the URL
+    const { fetchCartData } = useContext(CartContext);
     const [product, setProduct] = useState(null);
     const [quantity, setQuantity] = useState(1);
     const [selectedImageIndex, setSelectedImageIndex] = useState(0); // State to track selected image
@@ -47,51 +52,52 @@ const SingleProduct = () => {
         return <div>Loading...</div>;
     }
 
-    const handleAddToCart = async (productId) => {
-        try {
-            // Check if user.email is available
-            const userEmail = user.email;
-            console.log('User email:', userEmail); // Log the email to verify it's correct
+const handleAddToCart = async (productId) => {
+    try {
+        const userEmail = user?.email;
+        console.log('User email:', userEmail);
 
-            if (!userEmail) {
-                toast.error("User email is not available.");
-                return;
-            }
-
-            const response = await fetch("https://nature-nest-backend.onrender.com/api/v1/cart/add", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ userEmail, productId, quantity: 1 }),
-            });
-
-            if (!response.ok) {
-                const errorText = await response.text();
-                throw new Error(`Failed to add product to cart: ${errorText}`);
-            }
-
-            const result = await response.json();
-            console.log(result);
-
-            // Handle response based on success or failure
-            if (result.success === false) {
-                // If the product is already in the cart, show a warning
-                if (result.message && result.message === "Product is already in your cart!") {
-                    toast.warn(result.message); // Display warning if product is already in cart
-                } else {
-                    toast.error(result.message || "An error occurred while adding the product."); // Show error for other cases
-                }
-            } else {
-                console.log("Product added to cart:", result);
-                toast.success("Product added to cart!"); // Show success message when product is successfully added
-            }
-        } catch (error) {
-            console.error("Error adding product to cart:", error);
-            toast.error("An error occurred while adding product to cart."); // Show generic error if fetch fails
+        if (!userEmail) {
+            toast.error("User email is not available. Please login.");
+            return;
         }
-    };
 
+        const response = await fetch("https://nature-nest-backend.onrender.com/api/v1/cart/add", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ userEmail, productId, quantity: 1 }),
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Failed to add product to cart: ${errorText}`);
+        }
+
+        const result = await response.json();
+        console.log("Server Response:", result);
+
+        // --- লজিক ফিক্স: ডাটাবেজে অলরেডি আছে কি না তা আগে চেক করা ---
+        if (result.data === "Product is already in your cart!") {
+            // Sonner লাইব্রেরিতে .warn হয় না, .warning ব্যবহার করতে হয়
+            toast.warning("This item is already in your cart!"); 
+        } 
+        // --- যদি সফলভাবে নতুন আইটেম যোগ হয় ---
+        else if (result.success === true) {
+            console.log("Success! Refreshing Navbar..."); 
+            fetchCartData(); // Navbar রিয়েল-টাইম আপডেট করবে
+            toast.success("Product added to cart successfully!"); 
+        } 
+        else {
+            toast.error(result.message || "An error occurred.");
+        }
+
+    } catch (error) {
+        console.error("Error adding product to cart:", error);
+        toast.error("An error occurred while adding product to cart.");
+    }
+};
     return (
         <div className="relative">
             <FirstImage
@@ -144,8 +150,8 @@ const SingleProduct = () => {
                         </div>
                     </div>
                     <div className="flex items-center space-x-4">
-                        <span className="text-4xl font-bold text-green-600">৳ {product.discountPrice}</span>
-                        <span className="line-through text-gray-500">৳ {product.price}</span>
+                        <span className="text-4xl font-bold text-green-600"> {product.discountPrice} <small className="text-sm font-semibold text-green-600">Tk</small></span>
+                        <span className="line-through text-gray-500"> {product.price} Tk</span>
                     </div>
                     <div className="space-y-4">
                         <p>

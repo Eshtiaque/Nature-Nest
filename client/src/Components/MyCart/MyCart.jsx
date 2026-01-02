@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { toast } from 'react-toastify'; // Assuming you're using 'react-toastify' for notifications
 import useAuth from '../../hooks/useAuth';
+import { CartContext } from '../NavBar/CartContext';
 
 const CartSection = ({ customClass = '' }) => {
   const { user } = useAuth();
   const userEmail = user?.email;
   console.log(userEmail);
+  const { fetchCartData } = useContext(CartContext);
   const [products, setProducts] = useState([]);
   const [totalPrice, setTotalPrice] = useState(0);
 
@@ -117,6 +119,7 @@ const CartSection = ({ customClass = '' }) => {
         setProducts(updatedProducts);
         // Update the total price
         setTotalPrice(updatedProducts.reduce((total, product) => total + product.productId.price * product.quantity, 0));
+        fetchCartData(); // Refresh cart data after removing product
         toast.success('Product removed from cart!');
       } else {
         toast.error(result.message || 'Failed to remove product');
