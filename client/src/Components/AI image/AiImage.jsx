@@ -2,7 +2,7 @@ import React, { useState } from "react";
 
 const API_URL = "https://nature-nest-backend.onrender.com/api/v1/classify-disease";
 //  https://nature-nest-backend.onrender.com/
-// http://localhost:5000
+// https://nature-nest-backend.onrender.com
 
 const AiImage = () => {
   const [selectedFile, setSelectedFile] = useState(null);

@@ -64,10 +64,10 @@ const SignupForm = ({ onSwitchToLogin, onClose }) => {
           name: data.name,
           phone: data.phone,
           address: {
-            street: data.street,
-            city: data.city,
-            state: data.state,
-            zip: data.zip,
+           street: data.street || "Not Provided", // ফিল্ড কমেন্ট করা থাকলে ডিফল্ট ভ্যালু
+          city: data.city || "Not Provided",
+          state: data.state || "Not Provided",
+          zip: data.zip || "0000",
           },
           email: data.email,
           image: imageUrl, // Use the uploaded image URL here
@@ -232,7 +232,7 @@ const SignupForm = ({ onSwitchToLogin, onClose }) => {
                   className="mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 border-green-300"
                 />
               </div>
-            </div> */}
+            </div>  */}
 
             {/* Password Fields */}
             <div>

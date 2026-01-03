@@ -1,30 +1,51 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { AuthContext } from '../../providers/AuthProvider';
 
-
 export const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
     const { user } = useContext(AuthContext);
     const [cartData, setCartData] = useState(null);
 
-    // কার্ট ডাটা ফেচ করার ফাংশন
     const fetchCartData = async () => {
-        if (!user?.email) return;
+        if (!user?.email) {
+            setCartData(null);
+            return;
+        }
+
         try {
             const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/cart/${user.email}`);
             const result = await response.json();
-            if (result.success) {
-                setCartData(result.data);
+            
+            if (result.success && result.data) {
+                const data = result.data;
+
+
+                const freshTotal = data.products.reduce((acc, item) => {
+                    const price = item.productId?.price || 0;
+                    const quantity = item.quantity || 0;
+                    return acc + (price * quantity);
+                }, 0);
+
+                // নতুন ডাটা সেট করছি যেখানে totalPrice সবসময় সঠিক থাকবে
+                setCartData({
+                    ...data,
+                    totalPrice: freshTotal 
+                });
+            } else {
+                setCartData({ products: [], totalPrice: 0 });
             }
         } catch (error) {
             console.error('Cart fetch error:', error);
         }
     };
 
-    // যখন ইউজার প্রথমবার আসে তখন ডাটা লোড হবে
     useEffect(() => {
-        fetchCartData();
+        if (user?.email) {
+            fetchCartData();
+        } else {
+            setCartData(null);
+        }
     }, [user?.email]);
 
     return (

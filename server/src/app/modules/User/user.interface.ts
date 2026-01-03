@@ -6,6 +6,7 @@ import { USER_ROLE } from "./user.constant";
 export interface TUser {
   id: string; // ObjectId
   password: string; // Hashed
+  email: string;
   needPasswordChange: boolean;
   passwordChangeAt?: Date,
   isDeleted: boolean,

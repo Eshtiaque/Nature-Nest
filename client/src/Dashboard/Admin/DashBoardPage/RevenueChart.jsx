@@ -54,7 +54,7 @@ const RevenueOverview = () => {
 
             {/* Revenue Summary */}
             <div className="text-3xl font-semibold text-gray-800">
-                $193,000
+                <span className='font-black text-sm text-green-500'>Tk</span> 193,000
                 <span className="text-green-500 text-sm font-medium ml-2">
                     ▲ +35% from last month
                 </span>

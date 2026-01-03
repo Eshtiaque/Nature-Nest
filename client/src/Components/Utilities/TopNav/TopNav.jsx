@@ -15,6 +15,21 @@ const TopNav = () => {
     const navigate = useNavigate();
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+    const [dbUser, setDbUser] = useState(null);
+    useEffect(() => {
+        if (user?.email) {
+            fetch(`https://nature-nest-backend.onrender.com/api/v1/users/${user.email}`)
+                .then(res => res.json())
+                .then(data => {
+                    setDbUser(data.data);
+                    console.log(data?.data?.name);
+                });
+        }
+    }, [user?.email]);
+
+    const nameToShow = dbUser?.name || user?.displayName || (user ? 'User' : 'Guest');
+
+
     // --- সার্চ লজিক স্টেট ---
     const [searchTerm, setSearchTerm] = useState('');
     const [products, setProducts] = useState([]);
@@ -62,7 +77,7 @@ const TopNav = () => {
         <div>
             {/* Slim Top-bar - আগের মতোই সব */}
             <div className="h-16 md:h-20 justify-between flex items-center fixed top-0 left-0 right-0 z-50 px-4 lg:px-6 bg-white shadow-sm">
-                
+
                 <div className="flex items-center gap-3">
                     <label htmlFor="my-drawer-2" className="p-3 rounded-xl btn-glass text-sm lg:text-xl text-green-600 border border-green-600 shadow-2xl lg:hidden" onClick={() => setIsSidebarOpen(!isSidebarOpen)}>
                         <FaBars />
@@ -153,7 +168,7 @@ const TopNav = () => {
 
                     <div className="flex items-center gap-2 p-2 rounded-md">
                         <div>
-                            <p className="text-base flex items-center gap-2 font-medium text-black my-1"><CgNametag /> {user?.displayName || "User"}</p>
+                            <p className="text-base flex items-center gap-2 font-medium text-black my-1"><CgNametag /> {nameToShow}</p>
                             <p className="text-xs text-black">{user?.email}</p>
                         </div>
                     </div>

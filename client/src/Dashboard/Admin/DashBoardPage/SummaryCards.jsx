@@ -37,7 +37,7 @@ const SummaryCards = () => {
                     <p className="text-sm font-semibold text-gray-500">Net Income</p>
                     <FaEllipsisH className="text-gray-400" />
                 </div>
-                <h2 className="text-5xl font-bold mt-2"><sup className='text-gray-400'>$</sup> 193.000</h2>
+                <h2 className="text-5xl font-bold mt-2"><sup className='text-gray-400'>Tk</sup> 65,000</h2>
                 <p className=" mt-2 flex items-center">
                 <HiMiniArrowTrendingUp  className='me-2 text-green-600'/>
                     <span className="text-sm font-semibold text-green-600 pe-2">  +35%</span> from last month
@@ -49,7 +49,7 @@ const SummaryCards = () => {
                     <p className="text-sm font-semibold text-gray-500">Total Return</p>
                     <FaEllipsisH className="text-gray-400" />
                 </div>
-                <h2 className="text-5xl font-bold mt-2"><sup className='text-gray-400'>$</sup> 32.000</h2>
+                <h2 className="text-5xl font-bold mt-2"><sup className='text-gray-400'>Tk</sup> 4,500</h2>
                 <p className=" mt-2 flex items-center">
                 <HiMiniArrowTrendingUp  className='me-2 text-red-600'/>
                     <span className="text-sm font-semibold text-red-600 pe-2">  -24%</span> from last month

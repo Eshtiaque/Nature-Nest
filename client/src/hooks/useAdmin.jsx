@@ -1,52 +1,40 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import useAuth from "./useAuth";
 
-// const useAdmin = () => {
-//     const [isAdmin, setIsAdmin] = useState(false);
-//     const [loading, setLoading] = useState(true);
-
-//     useEffect(() => {
-//         // Static check for admin, you can change this to true or false based on the test user
-//         const userRole = "admin"; // Can be "admin" or "user"
-        
-//         if (userRole === "admin") {
-//             setIsAdmin(true);
-//         } else {
-//             setIsAdmin(false);
-//         }
-
-//         setLoading(false);
-//     }, []);
-
-//     return [isAdmin, loading];
-// };
-
-// export default useAdmin;
-
 const useAdmin = () => {
-    const {user} = useAuth();
-    console.log(user?.email);
-    const userEmail= user?.email;
-
+    const { user, loading: authLoading } = useAuth();
     const [isAdmin, setIsAdmin] = useState(false);
-    const [loading, setLoading] = useState(true);
+    const [isAdminLoading, setIsAdminLoading] = useState(true);
+
+    const userEmail = user?.email;
 
     useEffect(() => {
-        // Define the admin Gmail email
-        // userEmail = est.ahmed888@gmail.com
-        const adminEmail = "sajidxoxo60@gmail.com"; 
 
-        // Check if the logged-in user's email matches the admin's email
-        if (userEmail === adminEmail) {
-            setIsAdmin(true); // This user is an admin
-        } else {
-            setIsAdmin(false); // All other users are regular users
+
+        if (!authLoading && userEmail) {
+            console.log("Fetching from DB for:", userEmail);
+            fetch(`https://nature-nest-backend.onrender.com/api/v1/users/${userEmail}`)
+                .then((res) => res.json())
+                .then((data) => {
+                    const role = data?.data?.user?.role || data?.data?.role;
+                    console.log("Role found:", role);
+
+                    if (role === 'admin') {
+                        setIsAdmin(true);
+                    } else {
+                        setIsAdmin(false);
+                    }
+                    setIsAdminLoading(false);
+                })
+                .catch(() => {
+                    setIsAdminLoading(false);
+                });
+        } else if (!authLoading && !userEmail) {
+            setIsAdminLoading(false);
         }
+    }, [userEmail, authLoading]);
 
-        setLoading(false); // End loading state
-    }, [userEmail]); // Re-run the effect when the user's email changes
-
-    return [isAdmin, loading];
+    return [isAdmin, isAdminLoading];
 };
 
 export default useAdmin;

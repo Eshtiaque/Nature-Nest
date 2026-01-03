@@ -14,79 +14,112 @@ import { StatusCodes } from "http-status-codes";
 import { TAdmin } from "../Admin/Admin.interface";
 import { generateCustomerId, generatedAdminId } from "./user.utils";
 import { Admin } from "../Admin/Admin.model";
+import mongoose from "mongoose";
+
+const getSingleUserFromDB = async (email: string) => {
+  console.log("Service file loaded")
+  const user = await User.findOne({ email });
+  if (!user) return null;
+
+  let result;
+  if (user.role === 'admin') {
+    result = await Admin.findOne({ user: user._id }).populate('user');
+  } else {
+    result = await Customer.findOne({ user: user._id }).populate('user');
+  }
+
+  // এই লগটি আপনার টার্মিনালে চেক করুন
+  console.log("Database result for Profile:", result); 
+
+  return result;
+};
 
 // Creating a student in the database
-const createCustomerIntoDB = async (password: string, CustomerData: TCustomer) => {
-
-  //create a user object
+const createCustomerIntoDB = async (password: string, payload: TCustomer) => {
+  // ১. userData তৈরি (Partial ব্যবহার করা হয়েছে যেন সব ফিল্ড না দিলেও এরর না দেয়)
   const userData: Partial<TUser> = {};
 
-  //if password is not given use default password
   userData.password = password || (config.default_pass as string);
-
-
-
-  //set customer role 
   userData.role = "customer";
+  userData.email = payload.email; // এখন আর এরর দিবে না
 
-  //set manually  generate it
-  //userData.id = '2037494034';
-  userData.id = await generateCustomerId();
+  console.log("FINAL USER DATA BEFORE DB SAVE:", userData);
 
+  const session = await mongoose.startSession();
 
-  // create a user
-  const newUser = await User.create(userData);
+  try {
+    session.startTransaction();
 
-  if (!newUser) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Failed to Create new user");
-  }
+    // ২. কাস্টম আইডি জেনারেট করা
+    userData.id = await generateCustomerId();
 
- // console.log("CustomerData:", CustomerData);
+    // ৩. ইউজার তৈরি (Transaction এর জন্য Array ব্যবহার করতে হয়)
+    const newUser = await User.create([userData], { session });
 
+    if (!newUser.length) {
+      throw new AppError(StatusCodes.BAD_REQUEST, "Failed to create user");
+    }
 
-  //create a customer 
-  if (Object.keys(newUser).length) {
-    CustomerData.id = newUser.id
-    CustomerData.user = newUser._id
-    const newCustomer = await Customer.create(CustomerData);
+    // ৪. কাস্টমার ডাটাতে রেফারেন্স এবং আইডি সেট করা
+    payload.id = newUser[0].id; // "0020" এর মতো আইডি
+    payload.user = newUser[0]._id; // MongoDB ObjectId (Reference)
 
+    const newCustomer = await Customer.create([payload], { session });
 
-  if (!newCustomer) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Failed to create new customer");
-  }
-    return newCustomer;
+    if (!newCustomer.length) {
+      throw new AppError(StatusCodes.BAD_REQUEST, "Failed to create customer");
+    }
+
+    await session.commitTransaction();
+    await session.endSession();
+
+    return newCustomer[0];
+  } catch (err: unknown) {
+    await session.abortTransaction();
+    await session.endSession();
+    throw new AppError(StatusCodes.BAD_REQUEST, (err as Error).message || "Failed to create user and customer");
   }
 };
 
 // Creating an admin in the database
-const createAdminIntoDB = async (password: string, adminData:TAdmin) => {
-
+const createAdminIntoDB = async (password: string, payload: TAdmin) => {
   const userData: Partial<TUser> = {};
   userData.password = password || (config.default_pass as string);
   userData.role = 'admin';
+  userData.email = payload.email;
 
-  userData.id = await generatedAdminId();
-  console.log("User Data for Admin:", userData);
+  console.log("Data going to DB:", userData);
 
+  const session = await mongoose.startSession();
 
-  // create a user
-  const newUser = await User.create(userData);
+  try {
+    session.startTransaction();
 
-  if (!newUser) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Failed to Create new admin");
-  }
+    userData.id = await generatedAdminId();
 
-  if (Object.keys(newUser).length) {
-    adminData.id = newUser.id
-    adminData.user = newUser._id
-    const newAdmin = await Admin.create(adminData);
-    console.log("New Admin Created:", newAdmin);
+    const newUser = await User.create([userData], { session });
 
-
-    if (!newAdmin) {
-      throw new AppError(StatusCodes.BAD_REQUEST, "Failed to create new Admin");
+    if (!newUser.length) {
+      throw new AppError(StatusCodes.BAD_REQUEST, "Failed to create user");
     }
-      return newAdmin;
+
+    payload.id = newUser[0].id;
+    payload.user = newUser[0]._id;
+
+    const newAdmin = await Admin.create([payload], { session });
+
+    if (!newAdmin.length) {
+      throw new AppError(StatusCodes.BAD_REQUEST, "Failed to create admin");
+    }
+
+    await session.commitTransaction();
+    await session.endSession();
+
+    return newAdmin[0];
+  } catch (err: unknown) {
+    await session.abortTransaction();
+    await session.endSession();
+    throw new AppError(StatusCodes.BAD_REQUEST, (err as Error).message || "Failed to create admin");
   }
 };
   //const session = await mongoose.startSession();
@@ -131,5 +164,6 @@ const createAdminIntoDB = async (password: string, adminData:TAdmin) => {
 
 export const UserServices = {
   createCustomerIntoDB,
-  createAdminIntoDB
+  createAdminIntoDB,
+  getSingleUserFromDB
 };

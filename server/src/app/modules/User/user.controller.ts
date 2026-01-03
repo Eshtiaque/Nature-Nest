@@ -2,13 +2,26 @@ import catchAsync from "../../utils/catchAsync";
 import sendResponse from "../../utils/sendResponse";
 import { StatusCodes } from "http-status-codes";
 import { UserServices } from "./user.service";
+//import { User } from "./user.model";
 
+const getSingleUser = catchAsync(async (req, res) => {
+  const { email } = req.params;
+
+  const result = await UserServices.getSingleUserFromDB(email);
+
+  sendResponse(res, {
+    statusCode: StatusCodes.OK,
+    success: true,
+    message: 'User profile retrieved successfully',
+    data: result,
+  });
+});
 
 const createCustomer  = catchAsync(async (req, res) => {
-  
+  console.log("Request Body received in Controller:", req.body);
     const {password, customer: customerData } = req.body;
     const result = await UserServices.createCustomerIntoDB(password, customerData);
-
+   
     sendResponse(res, {
       statusCode:StatusCodes.OK,
       success:true,
@@ -35,6 +48,7 @@ const CreateAdmin = catchAsync(async(req, res)=>{
 
   export const userControllers ={
     createCustomer,
-    CreateAdmin
+    CreateAdmin,
+    getSingleUser
   }
   

@@ -15,7 +15,33 @@ import TopNav from "../Components/Utilities/TopNav/TopNav";
 
 function Dashboard() {
     const { user, logOut } = useAuth();
-    const [isAdmin] = useAdmin();
+    //const [isAdmin] = useAdmin();
+    const [isAdmin, isAdminLoading] = useAdmin(); 
+    
+    //console.log(user.data.role);
+    
+   if (isAdminLoading) {
+    return (
+        <div className="flex flex-col justify-center items-center h-screen bg-white">
+            <div className="flex items-end gap-2">
+                {/* Extra Small */}
+                <span className="loading loading-bars loading-xs text-green-300"></span>
+                {/* Small */}
+                <span className="loading loading-bars loading-sm text-green-400"></span>
+                {/* Medium */}
+                <span className="loading loading-bars loading-md text-green-500"></span>
+                {/* Large */}
+                <span className="loading loading-bars loading-lg text-green-600"></span>
+                {/* Extra Large (Custom Size) */}
+                <span className="loading loading-bars w-12 text-green-700"></span>
+            </div>
+            
+            <p className="mt-4 text-lg font-semibold text-green-800 animate-pulse tracking-widest">
+                VERIFYING ACCESS...
+            </p>
+        </div>
+    );
+}
 
     {/*
 

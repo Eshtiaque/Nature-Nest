@@ -1,10 +1,22 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import useAuth from '../../hooks/useAuth';
 
 const Profile = () => {
 
-    const {user}= useAuth();
-    
+    const { user } = useAuth();
+    const [profileData, setProfileData] = useState(null);
+
+    useEffect(() => {
+        if (user?.email) {
+            fetch(`https://nature-nest-backend.onrender.com/api/v1/users/${user.email}`)
+                .then(res => res.json())
+                .then(data => {
+                    setProfileData(data.data); // এখানে এখন পুরো নাম, ফোন সব থাকবে
+                    console.log(data.data);
+                });
+        }
+    }, [user?.email]);
+
     return (
         <div className="max-w-7xl mx-auto p-8 z-10 relative">
             <div className="flex flex-col lg:flex-row gap-8">
@@ -20,11 +32,11 @@ const Profile = () => {
 
                     {/* User Details */}
                     <div className='space-y-3 text-gray-800'>
-                        <h2 className="text-4xl font-bold text-green-600">{user?.displayName}</h2>
+                        <h2 className="text-4xl font-bold text-green-600">{profileData?.name || user?.displayName || "Guest User"}</h2>
                         <p className="text-lg">Email: <span className="font-medium text-gray-700">
                             {user?.email}</span></p>
                         <p className="text-lg">Phone: <span className="font-medium text-gray-700">+8801234567890</span></p>
-                </div>
+                    </div>
 
                     {/* Edit and Logout Buttons */}
                     <div className="flex gap-4 justify-center lg:justify-start mt-6">

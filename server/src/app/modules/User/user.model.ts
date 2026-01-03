@@ -24,6 +24,7 @@ const userSchema = new Schema<TUser, UserModel>(
     passwordChangeAt: {
       type: Date,
     },
+    email: { type: String, required: true, unique: true },
     role: {
       type: String,
       enum: ["admin", "customer"], // Role types

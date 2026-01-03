@@ -16,5 +16,7 @@ router.post('/create-admin',
     //ValidationArmy(createAdminValidationSchema),
     userControllers.CreateAdmin)
 
+router.get('/:email', userControllers.getSingleUser);
+
 
 export const UserRoutes = router;

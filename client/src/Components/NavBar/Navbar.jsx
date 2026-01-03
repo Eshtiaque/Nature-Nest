@@ -11,7 +11,7 @@ import { IoLocationOutline } from "react-icons/io5";
 import { img } from 'framer-motion/client';
 import { AuthContext } from '../../providers/AuthProvider';
 import { AiTwotoneCamera } from "react-icons/ai";
-import { CartContext } from './CartContext';
+import { CartContext } from '../../Components/NavBar/CartContext';
 
 
 

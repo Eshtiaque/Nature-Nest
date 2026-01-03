@@ -1,106 +1,59 @@
 import { User } from "./user.model";
 
-
-
-const findLastStudentId = async () => {
-  const lastStudent = await User.findOne(
-    {
-      role: 'customer',
-    },
-    {
-      id: 1,
-      _id: 0,
-    },
+// --- CUSTOMER ID LOGIC ---
+export const findLastCustomerId = async () => {
+  const lastCustomer = await User.findOne(
+    { role: 'customer' },
+    { id: 1, _id: 0 }
   )
-    .sort({
-      createdAt: -1,
-    })
+    .sort({ createdAt: -1 })
     .lean();
 
-  //203001   0001
-  return lastStudent?.id ? lastStudent.id : undefined;
+  return lastCustomer?.id ? lastCustomer.id : undefined;
 };
 
 export const generateCustomerId = async () => {
-  // first time 0000
-  //0001  => 1  
-  let currentId = (0).toString(); // 0000 by default
+  let currentId = (0).toString(); // default 0000
+  
+  const lastCustomerId = await findLastCustomerId();
 
-
-  const lastStudentId = await findLastStudentId()
- 
-
-  if (lastStudentId ) {
-
-    currentId = lastStudentId.substring(2)//00001
+  if (lastCustomerId) {
+    // যদি আইডি হয় "C-0001", তবে substring(2) দিলে পাওয়া যাবে "0001"
+    // আর যদি কোন প্রিফিক্স না থাকে তবে substring দরকার নেই। 
+    // আমি এখানে প্রিফিক্স 'C-' ধরে করছি যাতে আইডিগুলো আলাদা থাকে।
+    currentId = lastCustomerId.substring(2); 
   }
 
-
-
   let incrementId = (Number(currentId) + 1).toString().padStart(4, '0');
-
-  incrementId = `${incrementId}`;
+  incrementId = `C-${incrementId}`; // Example: C-0001
 
   return incrementId;
 };
 
-// Faculty ID
-// export const findLastFacultyId = async () => {
-//   const lastFaculty = await User.findOne(
-//     {
-//       role: 'faculty',
-//     },
-//     {
-//       id: 1,
-//       _id: 0,
-//     },
-//   )
-//     .sort({
-//       createdAt: -1,
-//     })
-//     .lean();
-
-//   return lastFaculty?.id ? lastFaculty.id.substring(2) : undefined;
-// };
-
-// export const generateFacultyId = async () => {
-//   let currentId = (0).toString();
-//   const lastFacultyId = await findLastFacultyId();
-
-//   if (lastFacultyId) {
-//     currentId = lastFacultyId.substring(2);
-//   }
-
-//   let incrementId = (Number(currentId) + 1).toString().padStart(4, '0');
-
-//   incrementId = `F-${incrementId}`;
-
-//   return incrementId;
-// };
-
+// --- ADMIN ID LOGIC ---
 export const findLastAdminId = async () => {
   const lastAdmin = await User.findOne(
-    {
-      role: 'admin',
-    },
-    {
-      id: 1,
-      _id: 0
-    },
-  ).sort({
-    createdAt:-1,
-  }).lean();
-  return lastAdmin?.id? lastAdmin?.id.substring(2):undefined;
-}
+    { role: 'admin' },
+    { id: 1, _id: 0 }
+  )
+    .sort({ createdAt: -1 })
+    .lean();
 
-export const generatedAdminId = async()=>{
+  // এখান থেকে শুধু আইডিটি রিটার্ন করুন, substring এখানে করার দরকার নেই
+  return lastAdmin?.id ? lastAdmin.id : undefined;
+};
+
+export const generatedAdminId = async () => {
   let currentID = (0).toString();
   const lastAdminId = await findLastAdminId();
-  if(lastAdminId){
-    currentID = lastAdminId?.substring(2);
-  }
-  let incrementId = (Number(currentID)+1).toString().padStart(4,'0')
 
-  incrementId=`A-${incrementId}`;
+  if (lastAdminId) {
+    // "A-0001" থেকে substring(2) করলে পাওয়া যাবে "0001"
+    currentID = lastAdminId.substring(2);
+  }
+
+  let incrementId = (Number(currentID) + 1).toString().padStart(4, '0');
+  incrementId = `A-${incrementId}`; // Example: A-0001
+
   return incrementId;
-}
+};
