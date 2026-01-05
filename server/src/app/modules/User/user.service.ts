@@ -339,33 +339,34 @@ const getAllUsersFromDB = async () => {
 
 // user.service.ts
 
+
 const changeUserRoleInDB = async (email: string, newRole: 'admin' | 'customer') => {
   const session = await mongoose.startSession();
+  
+  // ১. ভেরিয়েবলটি try ব্লকের উপরে ডিক্লেয়ার করুন যেন catch ব্লক এটি পায়
+  let newId: string = ''; 
+
   try {
     session.startTransaction();
 
-    // ১. ইউজার খুঁজে বের করা
     const user = await User.findOne({ email }).session(session);
     if (!user) {
       throw new AppError(StatusCodes.NOT_FOUND, "User not found!");
     }
 
-    // যদি রোল পরিবর্তন না হয় তবে এরর দেওয়া
-    if (user.role === newRole) {
+    const oldRole = user.role;
+    newId = user.id; // এখানে ভ্যালু এসাইন করুন
+
+    if (oldRole === newRole) {
       throw new AppError(StatusCodes.BAD_REQUEST, `User is already an ${newRole}`);
     }
 
-    const oldRole = user.role;
-    let newId = user.id;
-
-    // ২. মাইগ্রেশন লজিক (উভয় দিকের জন্য)
-
-    // কেস ১: কাস্টমার থেকে অ্যাডমিন করা
+    // ২. মাইগ্রেশন লজিক
     if (oldRole === 'customer' && newRole === 'admin') {
-      newId = await generatedAdminId(); // নতুন A- ID জেনারেট করা
+      newId = await generatedAdminId(); 
 
       const customerData = await Customer.findOne({ user: user._id }).session(session);
-      if (!customerData) throw new AppError(StatusCodes.NOT_FOUND, "Customer data not found!");
+      if (!customerData) throw new AppError(StatusCodes.NOT_FOUND, "Customer profile not found!");
 
       const adminPayload = {
         id: newId,
@@ -380,13 +381,11 @@ const changeUserRoleInDB = async (email: string, newRole: 'admin' | 'customer') 
       await Admin.create([adminPayload], { session });
       await Customer.deleteOne({ user: user._id }).session(session);
     } 
-    
-    // কেস ২: অ্যাডমিন থেকে কাস্টমার করা
     else if (oldRole === 'admin' && newRole === 'customer') {
-      newId = await generateCustomerId(); // নতুন C- ID জেনারেট করা (আপনার ইউটিলে এই ফাংশনটি থাকতে হবে)
+      newId = await generateCustomerId(); 
 
       const adminData = await Admin.findOne({ user: user._id }).session(session);
-      if (!adminData) throw new AppError(StatusCodes.NOT_FOUND, "Admin data not found!");
+      if (!adminData) throw new AppError(StatusCodes.NOT_FOUND, "Admin profile not found!");
 
       const customerPayload = {
         id: newId,
@@ -402,25 +401,34 @@ const changeUserRoleInDB = async (email: string, newRole: 'admin' | 'customer') 
       await Admin.deleteOne({ user: user._id }).session(session);
     }
 
-    // ৩. মেইন ইউজার কালেকশনে আপডেট
+    // ৩. মেইন ইউজার আপডেট
     const updatedUser = await User.findOneAndUpdate(
       { email },
       { role: newRole, id: newId },
-      { session, new: true }
+      { session, new: true, runValidators: true }
     );
 
     await session.commitTransaction();
-    await session.endSession();
-
     return updatedUser;
 
-  } catch (err: unknown) {
+  } catch (err: unknown) { 
     await session.abortTransaction();
-    await session.endSession();
     
-    if (err instanceof AppError) throw err;
-    if (err instanceof Error) throw new AppError(StatusCodes.BAD_REQUEST, err.message);
-    throw new AppError(StatusCodes.BAD_REQUEST, "Failed to change role");
+    // এখন catch ব্লকে newId পাওয়া যাবে
+    if (err instanceof AppError) {
+      throw err;
+    } else if (err instanceof Error) {
+      // ডুপ্লিকেট কি এরর চেক
+      const errorWithCode = err as { code?: number };
+      if (errorWithCode.code === 11000) {
+        throw new AppError(StatusCodes.BAD_REQUEST, `Duplicate ID detected: ${newId}`);
+      }
+      throw new AppError(StatusCodes.BAD_REQUEST, err.message);
+    } else {
+      throw new AppError(StatusCodes.INTERNAL_SERVER_ERROR, "An unknown error occurred");
+    }
+  } finally {
+    await session.endSession();
   }
 };
 

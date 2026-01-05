@@ -9,25 +9,28 @@ export const findLastCustomerId = async () => {
     .sort({ createdAt: -1 })
     .lean();
 
-  return lastCustomer?.id ? lastCustomer.id : undefined;
+  return lastCustomer?.id ? (lastCustomer.id as string) : undefined;
 };
 
 export const generateCustomerId = async () => {
-  let currentId = (0).toString(); // default 0000
-  
+  let currentId = "0"; 
   const lastCustomerId = await findLastCustomerId();
 
   if (lastCustomerId) {
-    // যদি আইডি হয় "C-0001", তবে substring(2) দিলে পাওয়া যাবে "0001"
-    // আর যদি কোন প্রিফিক্স না থাকে তবে substring দরকার নেই। 
-    // আমি এখানে প্রিফিক্স 'C-' ধরে করছি যাতে আইডিগুলো আলাদা থাকে।
     currentId = lastCustomerId.substring(2); 
   }
 
-  let incrementId = (Number(currentId) + 1).toString().padStart(4, '0');
-  incrementId = `C-${incrementId}`; // Example: C-0001
+  let incrementNum = Number(currentId) + 1;
+  let finalId = `C-${incrementNum.toString().padStart(4, '0')}`;
 
-  return incrementId;
+  // --- ডুপ্লিকেট চেক লজিক ---
+  // যদি এই আইডিটি অলরেডি অন্য কারো থাকে, তবে এটি সংখ্যা বাড়াতে থাকবে যতক্ষণ না ইউনিক আইডি পায়
+  while (await User.findOne({ id: finalId })) {
+    incrementNum++;
+    finalId = `C-${incrementNum.toString().padStart(4, '0')}`;
+  }
+
+  return finalId;
 };
 
 // --- ADMIN ID LOGIC ---
@@ -39,21 +42,25 @@ export const findLastAdminId = async () => {
     .sort({ createdAt: -1 })
     .lean();
 
-  // এখান থেকে শুধু আইডিটি রিটার্ন করুন, substring এখানে করার দরকার নেই
-  return lastAdmin?.id ? lastAdmin.id : undefined;
+  return lastAdmin?.id ? (lastAdmin.id as string) : undefined;
 };
 
 export const generatedAdminId = async () => {
-  let currentID = (0).toString();
+  let currentId = "0";
   const lastAdminId = await findLastAdminId();
 
   if (lastAdminId) {
-    // "A-0001" থেকে substring(2) করলে পাওয়া যাবে "0001"
-    currentID = lastAdminId.substring(2);
+    currentId = lastAdminId.substring(2);
   }
 
-  let incrementId = (Number(currentID) + 1).toString().padStart(4, '0');
-  incrementId = `A-${incrementId}`; // Example: A-0001
+  let incrementNum = Number(currentId) + 1;
+  let finalId = `A-${incrementNum.toString().padStart(4, '0')}`;
 
-  return incrementId;
+  // --- ডুপ্লিকেট চেক লজিক ---
+  while (await User.findOne({ id: finalId })) {
+    incrementNum++;
+    finalId = `A-${incrementNum.toString().padStart(4, '0')}`;
+  }
+
+  return finalId;
 };
