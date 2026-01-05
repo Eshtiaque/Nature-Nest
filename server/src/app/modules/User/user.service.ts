@@ -181,49 +181,107 @@ const updateUserInDB = async (email: string, payload: TUserProfileUpdate) => {
 
   return result;
 };
-  //const session = await mongoose.startSession();
+ 
+  
+const getAllUsersFromDB = async () => {
+  const result = await User.aggregate([
+    {
+      $lookup: {
+        from: 'customers',
+        localField: '_id',
+        foreignField: 'user',
+        as: 'customerProfile',
+      },
+    },
+    {
+      $lookup: {
+        from: 'admins',
+        localField: '_id',
+        foreignField: 'user',
+        as: 'adminProfile',
+      },
+    },
+    {
+      $lookup: {
+        from: 'mycarts',
+        localField: 'email',
+        foreignField: 'userEmail',
+        as: 'userCart',
+      },
+    },
+    { $unwind: { path: '$userCart', preserveNullAndEmptyArrays: true } },
 
-  // try {
-  //     session.startTransaction();
+    // পপুলেট করার লজিক (null চেক সহ)
+    {
+      $lookup: {
+        from: 'products',
+        let: { 
+          // এখানে চেক করা হচ্ছে: যদি products না থাকে তবে খালি অ্যারে [] নিবে
+          cartProductIds: { $ifNull: ['$userCart.products.productId', []] } 
+        },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $in: [
+                  { $toString: '$_id' }, 
+                  { $map: { input: '$$cartProductIds', as: 'pId', in: { $toString: '$$pId' } } }
+                ]
+              }
+            }
+          }
+        ],
+        as: 'matchedProducts',
+      },
+    },
 
-  //     userData.id = await generatedAdminId();
-  //     console.log("Generated Admin ID:", userData.id);
-
-  //     const newUser = await User.create([userData], { session });
-  //     console.log("New User created:", newUser);
-
-  //     if (!newUser.length) {
-  //         throw new AppError(StatusCodes.BAD_REQUEST, "Failed to create new user");
-  //     }
-
-  //     payload.id = newUser[0].id; // Safely assign ID to payload
-  //     payload.user = newUser[0]._id;
-
-  //     console.log("Payload for Admin creation:", payload);
-
-  //     const newAdmin = await Admin.create([payload], { session });
-  //     console.log("New Admin created:", newAdmin);
-
-  //     if (!newAdmin.length) {
-  //         throw new AppError(StatusCodes.BAD_REQUEST, "Failed to create admin");
-  //     }
-
-  //     await session.commitTransaction();
-  //     await session.endSession();
-  //     return newAdmin;
-
-  // } catch (err) {
-  //     console.error("Error during admin creation:", err);
-  //     await session.abortTransaction();
-  //     if (err instanceof AppError) throw err;
-  //     throw new AppError(StatusCodes.INTERNAL_SERVER_ERROR, "Failed to create admin");
-  // } 
-
-
+    {
+      $project: {
+        _id: 1,
+        email: 1,
+        role: 1,
+        createdAt: 1,
+        details: {
+          $ifNull: [
+            { $arrayElemAt: ['$customerProfile', 0] },
+            { $arrayElemAt: ['$adminProfile', 0] },
+          ],
+        },
+        cartDetails: {
+          totalPrice: { $ifNull: ['$userCart.totalPrice', 0] },
+          // ম্যাপ করার সময়ও চেক করা হচ্ছে যেন products না থাকলে এরর না দেয়
+          products: {
+            $map: {
+              input: { $ifNull: ['$userCart.products', []] },
+              as: 'cartItem',
+              in: {
+                quantity: '$$cartItem.quantity',
+                product: {
+                  $arrayElemAt: [
+                    {
+                      $filter: {
+                        input: '$matchedProducts',
+                        as: 'p',
+                        cond: { $eq: [{ $toString: '$$p._id' }, { $toString: '$$cartItem.productId' }] },
+                      },
+                    },
+                    0,
+                  ],
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  ]);
+  return result;
+};
 
 export const UserServices = {
   createCustomerIntoDB,
   createAdminIntoDB,
   getSingleUserFromDB,
-  updateUserInDB
+  updateUserInDB,
+  getAllUsersFromDB
 };

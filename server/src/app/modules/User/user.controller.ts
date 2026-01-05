@@ -74,10 +74,22 @@ const updateUser = catchAsync(async (req, res) => {
   });
 });
 
+const getAllUsers = catchAsync(async (req, res) => {
+  const result = await UserServices.getAllUsersFromDB();
+
+  sendResponse(res, {
+    statusCode: StatusCodes.OK,
+    success: true,
+    message: 'Users fetched successfully',
+    data: result, // ফ্রন্টএন্ড এই 'data' থেকেই লিস্টটি পাবে
+  });
+});
+
   export const userControllers ={
     createCustomer,
     CreateAdmin,
     getSingleUser,
-    updateUser
+    updateUser,
+    getAllUsers
   }
   

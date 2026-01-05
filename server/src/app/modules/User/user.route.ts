@@ -4,7 +4,10 @@ import { userControllers } from './user.controller';
 
 const router = express.Router()
 
-
+router.get(
+  '/', 
+  userControllers.getAllUsers 
+);
 
 router.post('/create-customer',
     // auth(USER_ROLE.admin),

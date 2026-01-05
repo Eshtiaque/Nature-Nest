@@ -1,18 +1,31 @@
 import React, { useState, useEffect } from 'react';
-import { RiDeleteBin5Line } from "react-icons/ri";
-
+import { RiDeleteBin5Line, RiShoppingCartLine, RiCloseLine } from "react-icons/ri";
+import { FaSearch, FaMapMarkerAlt, FaPhoneAlt, FaUserShield, FaUserTag, FaWhatsapp, FaPhoneVolume, FaEnvelope } from "react-icons/fa";
+import toast from 'react-hot-toast';
 
 const Users = () => {
     const [users, setUsers] = useState([]);
+    const [filteredUsers, setFilteredUsers] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [roleFilter, setRoleFilter] = useState("all");
+    const [sortOrder, setSortOrder] = useState("recent");
 
-    // Fetch user data from API
+    const [selectedCart, setSelectedCart] = useState(null);
+    const [selectedUser, setSelectedUser] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+    const API_BASE = "http://localhost:5000/api/v1/users";
+
     useEffect(() => {
         const fetchUsers = async () => {
             try {
-                const response = await fetch('/user.json'); // Replace with your API URL
-                const data = await response.json();
-                setUsers(data);
+                const response = await fetch(API_BASE);
+                const result = await response.json();
+                if (result.success) {
+                    setUsers(result.data);
+                    setFilteredUsers(result.data);
+                }
             } catch (error) {
                 console.error("Error fetching users:", error);
             } finally {
@@ -22,105 +35,291 @@ const Users = () => {
         fetchUsers();
     }, []);
 
-    // Handle role change
-    const handleRoleChange = (userId, newRole) => {
-        console.log(`User ID: ${userId}, New Role: ${newRole}`);
-        // Implement role change API call here
-    };
+useEffect(() => {
+    let results = [...users]; // মেইন ডাটা কপি করে নিলাম
 
-    // Handle user delete
-    const handleDelete = async (userId) => {
-        const confirmed = window.confirm("Are you sure you want to delete this user?");
-        if (!confirmed) return;
+    // ১. সার্চ লজিক (নাম বা ইমেইল দিয়ে)
+    results = results.filter(user => {
+        const name = user.details?.name?.toLowerCase() || "";
+        const email = user.email?.toLowerCase() || "";
+        return name.includes(searchTerm.toLowerCase()) || email.includes(searchTerm.toLowerCase());
+    });
 
+    // ২. রোল ফিল্টার (Admin বা Customer)
+    if (roleFilter !== "all") {
+        results = results.filter(user => user.role === roleFilter);
+    }
+
+    // ৩. সর্টিং লজিক (Recent বা Old)
+    results.sort((a, b) => {
+        // মঙ্গোডিবি আইডি (_id) ডিফল্টভাবেই সময় অনুযায়ী থাকে, তাই এটি ব্যবহার করা নিরাপদ
+        const valA = a._id;
+        const valB = b._id;
+
+        if (sortOrder === "recent") {
+            return valB.localeCompare(valA); // নতুন আগে আসবে
+        } else {
+            return valA.localeCompare(valB); // পুরনো আগে আসবে
+        }
+    });
+
+    setFilteredUsers(results);
+}, [searchTerm, roleFilter, sortOrder, users]);
+
+    const handleRoleChange = async (email, newRole) => {
         try {
-            // Assuming DELETE request to the server
-            await fetch(`https://api.example.com/users/${userId}`, { method: 'DELETE' }); // Replace with your API URL
-            setUsers(users.filter(user => user.id !== userId)); // Update the state to remove the deleted user
-            console.log(`User ID: ${userId} has been deleted`);
+            const response = await fetch(`${API_BASE}/${email}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: newRole })
+            });
+            const data = await response.json();
+            if (data.success) {
+                toast.success(`Role updated to ${newRole}`);
+                setUsers(users.map(u => u.email === email ? { ...u, role: newRole } : u));
+            }
         } catch (error) {
-            console.error("Error deleting user:", error);
+            toast.error("Update failed!");
         }
     };
 
+    const handleDelete = async (email) => {
+        if (!window.confirm("Are you sure?")) return;
+        try {
+            const response = await fetch(`${API_BASE}/${email}`, { method: 'DELETE' });
+            const data = await response.json();
+            if (data.success) {
+                toast.success("User deleted");
+                setUsers(users.filter(user => user.email !== email));
+            }
+        } catch (error) {
+            toast.error("Delete failed!");
+        }
+    };
+
+    const calculateTotal = (cart) => {
+        return cart?.reduce((total, item) => total + (item.product?.price || 0), 0) || 0;
+    };
+
     return (
-        <div className="  min-h-screen ">
-            <div className=" rounded-lg overflow-hidden">
-                <h2 className="text-3xl uppercase font-black  py-6 ">
-                     Users </h2>
+        <div className="min-h-screen p-4 lg:p-6 ">
+            <div className=" mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <div>
+                    <h2 className="text-3xl font-black text-slate-900 uppercase tracking-tighter">Users Control</h2>
+                    <p className="text-sm text-slate-500 font-medium">Manage permissions and monitor activity</p>
+                </div>
+                <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+
+                                    <select 
+        className="bg-white border-1 border-gray-200 text-[12px] font-bold py-2 px-3 rounded-xl outline-none shadow-sm cursor-pointer focus:ring-1 focus:ring-green-400"
+        onChange={(e) => setRoleFilter(e.target.value)}
+    >
+        <option value="all">ALL ROLES</option>
+        <option value="admin">ADMINS</option>
+        <option value="customer">CUSTOMERS</option>
+    </select>
+
+    {/* সর্ট ড্রপডাউন */}
+    <select 
+        className="bg-white border-1 border-gray-200 text-[12px] font-bold py-2 px-3 rounded-xl outline-none shadow-sm cursor-pointer focus:ring-1 focus:ring-green-400"
+        onChange={(e) => setSortOrder(e.target.value)}
+    >
+        <option value="recent">RECENT USERS</option>
+        <option value="old">OLD USERS</option>
+    </select>
+
+    <div className="relative w-full sm:w-80">
+                    <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <input 
+                        type="text" 
+                        placeholder="Search name or email..."
+                        className="w-full pl-11 pr-4 py-2.5 rounded-xl border-none bg-white shadow-sm ring-1 ring-gray-200 focus:ring-2 focus:ring-green-500 outline-none text-sm"
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                </div>
+                </div>
                 
+
+            </div>
+
+            <div className="bg-white rounded-[24px] shadow-xl border border-gray-100 overflow-hidden">
                 <div className="overflow-x-auto">
                     {loading ? (
-                        <div className="flex justify-center py-6">
-                            <div className="loader">Loading...</div> {/* Add a spinner for loading state */}
-                        </div>
+                        <div className="py-24 text-center text-green-500 font-bold uppercase tracking-widest">Syncing...</div>
                     ) : (
-                        <table className="min-w-full bg-white ">
+                        <table className="w-full border-collapse">
                             <thead>
-                                <tr className="bg-gray-200 text-gray-600 uppercase text-sm leading-normal ">
-                                    <th className="py-3 px-6 text-left">Image</th>
-                                    <th className="py-3 px-6 text-left">Full Name</th>
-                                    <th className="py-3 px-6 text-left">Email</th>
-                                    <th className="py-3 px-6 text-left">Mobile</th>
-                                    <th className="py-3 px-6 text-center">Role</th>
-                                    <th className="py-3 px-6 text-center">Actions</th>
+                                <tr className="bg-slate-50 border-b border-gray-100 text-slate-500 text-[14px] font-black uppercase tracking-widest">
+                                    <th className="py-4 px-6 text-left">User Profile</th>
+                                    <th className="py-4 px-4 text-center">My Cart</th>
+                                    <th className="py-4 px-4 text-left">Full Address</th>
+                                    <th className="py-4 px-4 text-left">Contact Info</th>
+                                    <th className="py-4 px-4 text-center">Social</th>
+                                    <th className="py-4 px-4 text-center">User Role</th>
+                                    <th className="py-4 px-4 text-center">Manage Role</th>
+                                    <th className="py-4 px-6 text-right text-xs">Action</th>
                                 </tr>
                             </thead>
-                            <tbody className="text-gray-600 text-sm font-light">
-                                {users.map((user) => (
-                                    <tr key={user.id} className="border-b border-gray-200 hover:bg-gray-100">
-                                        <td className="py-3 px-6 text-left">
-                                            <div className="flex items-center">
-                                                <img
-                                                    src={user.image}
-                                                    alt=""
-                                                    className="w-12 h-12 rounded-full object-cover border-2 border-green-300 "
-                                                />
-                                            </div>
-                                        </td>
-                                        <td className="py-3 px-6 text-left font-semibold text-black uppercase">{user.fullname}</td>
-                                        <td className="py-3 px-6 text-left font-semibold text-black">{user.email}</td>
-                                        <td className="py-3 px-6 text-left font-semibold text-black">{user.mobile}</td>
-                                        <td className="py-3 px-6 text-center">
-                                            <span
-                                                className={`py-1 px-3 rounded-full text-xs ${
-                                                    user.role === 'admin'
-                                                        ? 'bg-green-200  text-green-800 font-black'
-                                                        : user.role === 'moderator'
-                                                        ? 'bg-yellow-200 text-yellow-800 font-black'
-                                                        : 'bg-blue-200 font-black text-blue-800'
-                                                }`}
-                                            >
-                                                {user.role}
-                                            </span>
-                                        </td>
-                                        <td className="py-3 px-6 text-center  flex justify-around space-x-4 ">
-                                            <select
-                                                value={user.role}
-                                                onChange={(e) => handleRoleChange(user.id, e.target.value)}
-                                                className="bg-gray-100 border border-gray-300 rounded-xl px-2 py-1 focus:outline-none text-black"
-                                            >
-                                                <option value="user">User</option>
-                                                <option value="admin">Admin</option>
-                                                <option value="moderator">Moderator</option>
-                                            </select>
+                            <tbody>
+                                {filteredUsers.map((user) => {
+                                    const details = user.details || {};
+                                    const addr = details.address || {};
+                                    const cart = user.cartDetails || [];
+                                    const phone = details.phone || "";
 
-                                            {/* Delete button */}
-                                            <button
-                                                onClick={() => handleDelete(user.id)}
-                                                className="hover:text-red-200  bg-green-300 px-2 py-2 text-black rounded-lg bg-red-450 focus:outline-none"
-                                                title="Delete User"
-                                            >
-                                               <RiDeleteBin5Line className='text-xl' /> 
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
+                                    return (
+                                        <tr key={user._id} className="group hover:bg-green-50/20 transition-all border-b border-gray-50 last:border-none">
+                                            <td className="py-4 px-6">
+                                                <div className="flex items-center gap-3">
+                                                    <img 
+                                                        src={details.image || 'https://i.ibb.co/K6MFyVs/others.png'} 
+                                                        className="w-12 h-12 rounded-xl object-cover shadow-sm ring-2 ring-white"
+                                                        alt=""
+                                                    />
+                                                    <div className="max-w-[250px]">
+                                                        <h4 className="font-bold text-slate-800 text-base uppercase leading-tight truncate">{details.name || 'No Name'}</h4>
+                                                        <p className="text-[14px] text-slate-400 truncate lowercase">{user.email}</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td className="py-6 px-6 text-center">
+                                                <button 
+                                                   onClick={() => { setSelectedUser(user); setIsModalOpen(true); }}
+                                                    className="inline-flex items-center gap-1.5 bg-green-50 text-green-700 px-3 py-1.5 rounded-lg font-black text-[10px] hover:bg-green-600 hover:text-white transition-all shadow-sm border border-green-100"
+                                                >
+                                                    <RiShoppingCartLine className="text-2xl" />
+                                                   {user.cartDetails?.products?.length || 0}
+                                                </button>
+                                            </td>
+
+                                            <td className="py-4 px-4 text-left ">
+                                                <div className="flex items-start text-2xl gap-1.5 text-[11px] text-slate-500 font-medium leading-relaxed max-w-[180px]">
+                                                    <FaMapMarkerAlt className="text-red-400 text-xl mt-0.5 flex-shrink-0" />
+                                                    <span className='text-sm'>{addr.street ? `${addr.street}, ${addr.city}, ${addr.zip}` : 'No Address'}</span>
+                                                </div>
+                                            </td>
+
+                                            <td className="py-4 px-4 text-left">
+                                                <p className="text-base text-slate-700 font-black flex items-center gap-1.5">
+                                                    <FaPhoneAlt className="text-green-500 text-[14px]" /> {phone || 'N/A'}
+                                                </p>
+                                            </td>
+
+                                            <td className="py-4 px-4 text-center">
+                                                <div className="flex justify-center gap-2">
+                                                    <a href={`https://wa.me/${phone}`} target="_blank" rel="noreferrer" className=" bg-green-500 text-white rounded-lg shadow-sm hover:scale-110 transition-transform"><FaWhatsapp className="text-3xl p-0.5" /></a>
+                                                    <a href={`tel:${phone}`} className=" bg-blue-500 text-white rounded-lg shadow-sm hover:scale-110 transition-transform"><FaPhoneVolume className="text-3xl p-0.5" /></a>
+                                                </div>
+                                            </td>
+
+                                            <td className="py-4 px-4 text-center">
+                                                <span className={`px-2 py-0.5 rounded-md text-[12px] font-black uppercase ${user.role === 'admin' ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`}>{user.role}</span>
+                                            </td>
+
+                                            <td className="py-4 px-4 text-center bg-yellow-200/20">
+                                                <select
+                                                    value={user.role}
+                                                    onChange={(e) => handleRoleChange(user.email, e.target.value)}
+                                                    className="border-1 border-gray-300 text-black font-bold py-1 px-1.5 rounded-md text-[11px] border-none outline-none focus:ring-1 focus:ring-green-400 cursor-pointer"
+                                                >
+                                                    <option value="customer text-green-100">CUSTOMER</option>
+                                                    <option value="admin text-red-100">ADMIN</option>
+                                                </select>
+                                            </td>
+
+                                            <td className="py-4 px-6 text-center">
+                                                <button onClick={() => handleDelete(user.email)} className="p-2 text-red-600 hover:text-red-600 hover:bg-red-200 rounded-lg transition-all "><RiDeleteBin5Line className="text-2xl" /></button>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
                             </tbody>
                         </table>
                     )}
                 </div>
             </div>
+
+            {/* Modal remains same size but with refined text */}
+          {/* --- Premium Cart Modal --- */}
+{isModalOpen && selectedUser && (
+    <div className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4 transition-all duration-300">
+        <div className="bg-white w-full max-w-md rounded-[36px] shadow-2xl border border-white/50 overflow-hidden animate-in zoom-in-95 duration-300">
+            
+            <div className="p-6 border-b border-slate-100 flex justify-between items-start bg-gradient-to-b from-white to-slate-50/50">
+                <div>
+                    <h3 className="text-xl font-black uppercase text-slate-800 tracking-tight">Shopping Cart</h3>
+                    <div className="flex items-center gap-2 mt-1.5">
+                         <span className="px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-bold rounded-full uppercase">
+                            {selectedUser.cartDetails?.products?.length || 0} Items
+                         </span>
+                        <p className="text-xs text-slate-400 font-medium lowercase truncate max-w-[200px]">
+                            {selectedUser.email}
+                        </p>
+                    </div>
+                </div>
+                <button onClick={() => setIsModalOpen(false)} className="p-2 bg-slate-100 text-slate-500 rounded-full hover:bg-red-50 hover:text-red-500 transition-all">
+                    <RiCloseLine className="text-xl" />
+                </button>
+            </div>
+
+            <div className="p-6 max-h-[380px] overflow-y-auto custom-scrollbar bg-white space-y-3">
+                {selectedUser.cartDetails?.products?.length > 0 ? (
+                    selectedUser.cartDetails.products.map((item, i) => (
+                        <div key={i} className="flex items-center justify-between p-3 bg-white rounded-2xl border border-slate-100 shadow-sm hover:border-green-200 transition-all group">
+                            <div className="flex items-center gap-4">
+                                <div className="relative">
+                                    <img 
+                                        src={item.product?.images?.[0] || "https://i.ibb.co/K6MFyVs/others.png"} 
+                                        className="w-16 h-16 rounded-xl object-cover border border-slate-200" 
+                                        alt={item.product?.name} 
+                                    />
+                                    <span className="absolute -top-2 -right-2 bg-slate-800 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white">
+                                        x{item.quantity || 1}
+                                    </span>
+                                </div>
+                                <div>
+                                    <p className="font-bold text-sm text-slate-800 uppercase leading-tight">
+                                        {/* {item.product?.name || 'Mahogany Tree'}  */}
+                                        {item.product?.name || 'Tree Name Loading...'}
+                                        
+                                    </p>
+                                    <p className="text-[10px] text-slate-400 font-bold mt-1 uppercase">
+                                        Unit Price: Tk {item.product?.price || 0}
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="text-right">
+                                <p className="font-black text-green-600 text-sm">
+                                    Tk {(item.product?.price || 0) * (item.quantity || 1)}
+                                </p>
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    <div className="flex flex-col items-center justify-center py-12 text-center border-2 border-dashed border-slate-200 rounded-3xl bg-slate-50/50">
+                        <RiShoppingCartLine className="text-4xl text-slate-300 mb-2" />
+                        <p className="text-slate-500 font-bold text-sm uppercase">Cart is empty</p>
+                    </div>
+                )}
+            </div>
+
+            <div className="p-6 bg-slate-900 text-white">
+                <div className="flex justify-between items-center mb-1">
+                     <span className="text-xs font-medium text-slate-400 uppercase tracking-widest">Subtotal</span>
+                     <span className="text-sm font-bold text-slate-300">Tk {selectedUser.cartDetails?.totalPrice || 0}</span>
+                </div>
+                <div className="flex justify-between items-end border-t border-slate-800 pt-3 mt-2">
+                    <span className="text-[10px] font-bold text-green-400 uppercase tracking-[2px]">Grand Total</span>
+                    <span className="text-3xl font-black text-white">
+                        <span className="text-lg text-green-500 mr-1 font-bold">Tk</span>
+                        {selectedUser.cartDetails?.totalPrice || 0}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+)}
         </div>
     );
 };
