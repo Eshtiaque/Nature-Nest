@@ -85,11 +85,27 @@ const getAllUsers = catchAsync(async (req, res) => {
   });
 });
 
+
+const deleteUser = catchAsync(async (req, res) => {
+  const { email } = req.params;
+
+  // সার্ভিস থেকে ডিলিট ফাংশন কল করা
+  const result = await UserServices.deleteUserByEmailFromDB(email);
+
+  sendResponse(res, {
+    statusCode: StatusCodes.OK,
+    success: true,
+    message: 'User and associated records deleted successfully',
+    data: result,
+  });
+});
+
   export const userControllers ={
     createCustomer,
     CreateAdmin,
     getSingleUser,
     updateUser,
-    getAllUsers
+    getAllUsers,
+    deleteUser
   }
   

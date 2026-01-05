@@ -23,5 +23,7 @@ router.get('/:email', userControllers.getSingleUser);
 
 router.patch('/:email', userControllers.updateUser);
 
+router.delete('/:email', userControllers.deleteUser);
+
 
 export const UserRoutes = router;

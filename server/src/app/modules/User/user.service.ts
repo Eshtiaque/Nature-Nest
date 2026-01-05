@@ -181,8 +181,67 @@ const updateUserInDB = async (email: string, payload: TUserProfileUpdate) => {
 
   return result;
 };
- 
-  
+
+
+const deleteUserByEmailFromDB = async (email: string) => {
+  const cleanEmail = email.trim();
+  console.log("--- Deleting Process Started ---");
+  console.log("Target Email:", cleanEmail);
+
+  const session = await mongoose.startSession();
+
+  try {
+    session.startTransaction();
+
+    // ১. প্রথমে কাস্টমার কালেকশনে খুঁজুন (যেখানে ইমেইল আছে)
+    const customer = await Customer.findOne({ 
+      email: { $regex: new RegExp(`^${cleanEmail}$`, 'i') } 
+    }).session(session);
+
+    // ২. যদি কাস্টমার না পাওয়া যায়, তবে এডমিন কালেকশনে খুঁজুন
+    let userId = customer?.user;
+    let role = 'customer';
+
+    if (!customer) {
+        const admin = await Admin.findOne({ 
+          email: { $regex: new RegExp(`^${cleanEmail}$`, 'i') } 
+        }).session(session);
+        
+        if (!admin) {
+            console.log("Error: No Customer or Admin found with this email");
+            throw new AppError(StatusCodes.NOT_FOUND, 'User profile not found in database!');
+        }
+        
+        userId = admin.user;
+        role = 'admin';
+    }
+
+    // ৩. সিকিউরিটি চেক: এডমিন ডিলিট করা যাবে না
+    if (role === 'admin') {
+      throw new AppError(StatusCodes.FORBIDDEN, 'Security Alert: Admins cannot be deleted!');
+    }
+
+    // ৪. কাস্টমার প্রোফাইল ডিলিট করা
+    await Customer.deleteOne({ email: { $regex: new RegExp(`^${cleanEmail}$`, 'i') } }).session(session);
+    console.log("Customer Profile Deleted");
+
+    // ৫. মেইন ইউজার (Account) ডিলিট করা
+    const result = await User.deleteOne({ _id: userId }).session(session);
+    console.log("User Account Deleted. Result:", result);
+
+    await session.commitTransaction();
+    return result;
+
+  } catch (err: unknown) {
+    await session.abortTransaction();
+    console.error("Delete Error in Service:", err);
+    if (err instanceof AppError) throw err;
+    throw new AppError(StatusCodes.INTERNAL_SERVER_ERROR, 'Failed to delete user');
+  } finally {
+    await session.endSession();
+  }
+};
+
 const getAllUsersFromDB = async () => {
   const result = await User.aggregate([
     {
@@ -283,5 +342,6 @@ export const UserServices = {
   createAdminIntoDB,
   getSingleUserFromDB,
   updateUserInDB,
-  getAllUsersFromDB
+  getAllUsersFromDB,
+  deleteUserByEmailFromDB
 };

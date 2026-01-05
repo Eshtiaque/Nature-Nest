@@ -1,6 +1,8 @@
 import cors from 'cors';
 import express, { Application, Request, Response } from 'express';
 import router from './routes';
+import globallyErrorHandler from './app/middlewares/globallyErrorHandler';
+import notFound from './app/middlewares/notFound';
 //import globallyErrorHandler from './app/middlewares/globallyErrorHandler';
 
 const app: Application = express();
@@ -21,8 +23,8 @@ const getAController = (req: Request, res: Response) => {
 
 app.get('/', getAController);
 
-//app.use(globallyErrorHandler);
-// app.use('*' , notFound);
+app.use(globallyErrorHandler);
+app.use('*' , notFound);
 
 // console.log(process.cwd())
 
