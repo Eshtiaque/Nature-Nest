@@ -1,7 +1,7 @@
 // src/SingleProduct.js
 import React, { useState, useEffect, useContext } from 'react';
 import { toast } from "sonner";
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import ProductDescription from './ProductDescription';
 import RelatedProducts from './RelatedProducts';
 import CustomerReviews from './CustomerReview';
@@ -22,6 +22,7 @@ const SingleProduct = () => {
     const [product, setProduct] = useState(null);
     const [quantity, setQuantity] = useState(1);
     const [selectedImageIndex, setSelectedImageIndex] = useState(0); // State to track selected image
+    const navigate = useNavigate();
 
 
     useEffect(() => {
@@ -98,6 +99,25 @@ const handleAddToCart = async (productId) => {
         toast.error("An error occurred while adding product to cart.");
     }
 };
+
+const handleBuyNow = () => {
+    // ১. ডাটা ফরম্যাট তৈরি করা (অ্যারে হিসেবে)
+    const orderItem = [{
+        id: product._id,
+        name: product.name,
+        price: product.discountPrice || product.price, // ডিসকাউন্ট প্রাইজ থাকলে সেটা নেবে
+        quantity: quantity, // আপনার স্টেট থেকে আসা বর্তমান কোয়ান্টিটি
+        imageUrl: product.images && product.images[0] // প্রথম ইমেজটি নেবে
+    }];
+
+    // ২. লোকাল স্টোরেজে সেভ করা
+    localStorage.setItem('checkoutItems', JSON.stringify(orderItem));
+    localStorage.setItem('checkoutEmail', user?.email || "");
+
+    // ৩. অর্ডার পেজে নেভিগেট করা
+    navigate('/order');
+};
+
     return (
         <div className="relative">
             <FirstImage
@@ -193,9 +213,11 @@ const handleAddToCart = async (productId) => {
                             className="flex-1 bg-green-700 font-bold text-white py-3 rounded-lg">
                             Add to cart
                         </button>
-                        <Link to="/order" className="btn flex-1 text-green-700 border-1 border font-bold border-green-700 py-3 rounded-lg hover:bg-green-700 hover:text-white">
+                        <button
+                            onClick={handleBuyNow}
+                            className="flex-1 text-green-700 border-1 border font-bold border-green-700 py-3 rounded-lg hover:bg-green-700 hover:text-white transition-all duration-300" >
                             Buy now
-                        </Link>
+                        </button>
                     </div>
                 </div>
             </div>

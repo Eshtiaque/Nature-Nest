@@ -17,20 +17,26 @@ import { Admin } from "../Admin/Admin.model";
 import mongoose from "mongoose";
 
 const getSingleUserFromDB = async (email: string) => {
-  console.log("Service file loaded")
-  const user = await User.findOne({ email });
-  if (!user) return null;
+  const cleanEmail = email.trim();
+  console.log("Fetching profile for email:", cleanEmail);
 
-  let result;
-  if (user.role === 'admin') {
-    result = await Admin.findOne({ user: user._id }).populate('user');
-  } else {
-    result = await Customer.findOne({ user: user._id }).populate('user');
+  const result = await Customer.findOne({ 
+    email: { $regex: new RegExp(`^${cleanEmail}$`, 'i') } 
+  }).populate('user');
+
+  if (!result) {
+    const adminResult = await Admin.findOne({ 
+        email: { $regex: new RegExp(`^${cleanEmail}$`, 'i') } 
+    }).populate('user');
+    
+    if(!adminResult) {
+        console.log("No Customer or Admin found in DB for:", cleanEmail);
+        return null;
+    }
+    return adminResult;
   }
 
-  // এই লগটি আপনার টার্মিনালে চেক করুন
-  console.log("Database result for Profile:", result); 
-
+  console.log("Database result found for Profile:", result.name); 
   return result;
 };
 
@@ -122,6 +128,28 @@ const createAdminIntoDB = async (password: string, payload: TAdmin) => {
     throw new AppError(StatusCodes.BAD_REQUEST, (err as Error).message || "Failed to create admin");
   }
 };
+
+
+const updateUserInDB = async (email: string, payload: Partial<TCustomer>) => {
+  const updateData: Partial<TCustomer> = {};
+  
+  if (payload.name) updateData.name = payload.name;
+  
+  if (payload.phone) updateData.phone = Number(payload.phone);
+  
+  if (payload.image) updateData.image = payload.image;
+
+  const result = await Customer.findOneAndUpdate(
+    { email: { $regex: new RegExp(`^${email.trim()}$`, 'i') } }, 
+    { $set: updateData },
+    { 
+      new: true, 
+      runValidators: true 
+    }
+  );
+
+  return result;
+};
   //const session = await mongoose.startSession();
 
   // try {
@@ -165,5 +193,6 @@ const createAdminIntoDB = async (password: string, payload: TAdmin) => {
 export const UserServices = {
   createCustomerIntoDB,
   createAdminIntoDB,
-  getSingleUserFromDB
+  getSingleUserFromDB,
+  updateUserInDB
 };

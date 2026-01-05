@@ -27,6 +27,8 @@ import Support from '../Dashboard/Users/Support/Support'
 import Refer from '../Dashboard/Users/Refer/Refer'
 import Favorites from '../Dashboard/Users/Favorites/Favorites'
 import AiImage from '../Components/AI image/AiImage'
+import { path } from 'framer-motion/client'
+import PaymentSuccess from '../Components/OrderSection/PaymentSuccess'
 
 export const router = createBrowserRouter([
   {
@@ -69,7 +71,12 @@ export const router = createBrowserRouter([
       {
         path: '/ai',
         element: <AiImage/>
+      },
+      {
+        path: '/payment/success/:tranId',
+        element: <PaymentSuccess />
       }
+      
 
 
     ]

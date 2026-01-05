@@ -1,144 +1,161 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import useAuth from '../../../hooks/useAuth';
 
 const MyOrder = () => {
-  // Sample order data
-  const orderDetails = {
-    id: '#ORD12345',
-    date: '15 November 2024',
-    status: 'Shipped', // Current status
-    items: [
-      {
-        id: 1,
-        name: 'Mango Tree',
-        price: 1500,
-        quantity: 1,
-        imageUrl: 'https://backyardcitrustrees.com/cdn/shop/files/Mango-Classic_a3c9aa09-4dc5-4b73-975f-c80607bef74f_669x669.jpg?v=1702661686',
-        category: 'Fruit Tree'
-      },
-      {
-        id: 2,
-        name: 'Apple Tree',
-        price: 1200,
-        quantity: 1,
-        imageUrl: 'https://onlineorchards.com/cdn/shop/products/granny1_edae09f8-feac-4066-b741-707586f2f3d2_345x@2x.jpg?v=1673300565',
-        url: '/fruit/green-apples',
-        category: 'Fruit Tree'
-      },
-      {
-        id: 3,
-        name: 'Fresh Oranges',
-        price: 1000,
-        quantity: 1,
-        imageUrl: 'https://cdn1.bloomingdesert.com/wp-content/uploads/2016/11/orange-tree-plant-care.jpg',
-        url: '/fruit/fresh-oranges',
-        category: 'Fruit Tree'
-      },
-    ],
-    total: 2090,
-  };
+    const { user } = useAuth();
+    const [order, setOrder] = useState(null);
+    const [loading, setLoading] = useState(true);
 
-  const orderStatuses = ['Processing', 'Shipped', 'Out for Delivery', 'Delivered'];
+    useEffect(() => {
+        if (user?.email) {
+            fetch(`https://nature-nest-backend.onrender.com/api/v1/orders?email=${user.email}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.data.length > 0) {
+                        // সর্ট করে লেটেস্ট অর্ডারটি নেওয়া
+                        const latestOrder = data.data.sort((a, b) =>
+                            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+                        )[0];
+                        setOrder(latestOrder);
+                    }
+                    setLoading(false);
+                })
+                .catch(err => {
+                    console.error("Order Fetch Error:", err);
+                    setLoading(false);
+                });
+        }
+    }, [user?.email]);
 
-  return (
-    <div className="container  p-4">
-      {/* Title */}
-      <h3 className="text-3xl font-black  mb-6 uppercase">Order Summary</h3>
+    // ২. স্ট্যাটাস ট্র্যাকার লজিক
+    const orderStatuses = ['pending', 'paid', 'shipped', 'delivered'];
 
-     <div className='grid grid-cols-4 gap-4'>
-         {/* Order Card */}
-      <div className="bg-gradient-to-r from-green-50 via-green-200 to-green-50 col-span-1  p-6 rounded-lg shadow-lg mb-8">
-        <div className="card">
-          <div className='card-body'>
-            <h4 className="text-lg card-title font-bold text-gray-700">Order ID: {orderDetails.id}</h4>
-            <p className="text-gray-600">Placed on: {orderDetails.date}</p>
-          </div>
-          <div className='card-actions justify-end'>
-          <p className={`font-bold px-4 py-2  rounded-full ${
-              orderDetails.status === 'Delivered'
-                ? 'bg-green-100 text-green-600'
-                : 'bg-yellow-100 text-yellow-600'
-            }`}>
-            {orderDetails.status}
-          </p>
-          </div>
-        </div>
-      </div>
+    // ডিসপ্লে নাম দেখানোর জন্য
+    const statusDisplayNames = {
+        pending: 'Processing',
+        paid: 'Confirmed',
+        shipped: 'Shipped',
+        delivered: 'Delivered'
+    };
 
-      {/* Progress Tracker */}
-      <div className="bg-white p-6  col-span-3  rounded-lg shadow-lg mb-8">
-        <h4 className="text-lg font-semibold text-gray-700 mb-4">Track Your Order</h4>
-        <div className="relative flex items-center justify-between mb-6">
-          {orderStatuses.map((status, index) => (
-            <div key={index} className="flex flex-col items-center">
-              {/* Step */}
-              <div
-                className={`w-10 h-10  rounded-full flex items-center justify-center text-white ${
-                  orderStatuses.indexOf(orderDetails.status) >= index
-                    ? 'bg-green-500'
-                    : 'bg-gray-300'
-                }`}
-              >
-                {index + 1}
-              </div>
-              {/* Step Label */}
-              <p
-                className={`text-sm mt-2 ${
-                  orderStatuses.indexOf(orderDetails.status) >= index
-                    ? 'text-green-600 font-semibold'
-                    : 'text-gray-500'
-                }`}
-              >
-                {status}
-              </p>
+    const currentStatus = order?.paymentStatus === 'paid' && order?.orderStatus === 'pending'
+        ? 'paid'
+        : order?.orderStatus || 'pending';
+
+    const statusIndex = orderStatuses.indexOf(currentStatus.toLowerCase());
+
+    if (loading) return <div className="p-10 text-center font-bold">Loading Order Summary...</div>;
+    if (!order) return <div className="p-10 text-center font-bold text-red-500">No recent orders found!</div>;
+
+    return (
+        <div className="container mx-auto p-4 lg:mt-20">
+            {/* Title */}
+            <h3 className="text-3xl font-black mb-6 uppercase text-green-700">Order Summary</h3>
+
+            <div className='grid grid-cols-1 lg:grid-cols-4 gap-6'>
+                {/* Order ID Card */}
+                <div className="bg-gradient-to-r from-green-50 via-green-100 to-green-50 col-span-1 p-6 rounded-2xl shadow-md border border-green-200">
+                    <div className="card">
+                        <div className='card-body p-0'>
+                            <h4 className="text-sm font-bold text-gray-400 uppercase tracking-widest">Order ID</h4>
+                            <p className="text-lg font-mono font-black text-green-800">#{order.tran_id}</p>
+                            <p className="text-gray-600 text-sm mt-2">
+                                Placed on: {new Date(order.createdAt).toLocaleDateString('en-GB', {
+                                    day: 'numeric', month: 'long', year: 'numeric'
+                                })}
+                            </p>
+                        </div>
+                        <div className='card-actions justify-start mt-4'>
+                            <p className={`font-bold px-4 py-1 text-xs rounded-full uppercase ${order.paymentStatus === 'paid' ? 'bg-green-200 text-green-700' : 'bg-yellow-200 text-yellow-700'
+                                }`}>
+                                {order.paymentStatus === 'paid' ? 'Paid' : 'Unpaid'}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Progress Tracker */}
+                <div className="bg-white p-6 col-span-1 lg:col-span-3 rounded-2xl shadow-lg border border-gray-100">
+                    <h4 className="text-lg font-bold text-gray-700 mb-6">Track Your Order</h4>
+                    <div className="relative flex items-center justify-between mb-10 px-4">
+                        {orderStatuses.map((status, index) => (
+                            <div key={index} className="flex flex-col items-center z-10">
+                                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold transition-all duration-500 ${statusIndex >= index ? 'bg-green-500 shadow-lg scale-110' : 'bg-gray-200'
+                                    }`}>
+                                    {statusIndex >= index ? '✓' : index + 1}
+                                </div>
+                                <p className={`text-[10px] lg:text-xs mt-3 font-bold uppercase ${statusIndex >= index ? 'text-green-600' : 'text-gray-400'
+                                    }`}>
+                                    {statusDisplayNames[status]}
+                                </p>
+                            </div>
+                        ))}
+                        {/* Progress Line Background */}
+                        <div className="absolute top-5 left-10 right-10 h-1 bg-gray-100 -z-0"></div>
+                        {/* Dynamic Progress Line */}
+                        <div
+                            className="absolute top-5 left-10 h-1 bg-green-500 transition-all duration-700 -z-0"
+                            style={{ width: `${(statusIndex / (orderStatuses.length - 1)) * 80}%` }}
+                        ></div>
+                    </div>
+                </div>
             </div>
-          ))}
-        </div>
-        {/* Progress Bar */}
-        <div className="relative  w-full h-2 bg-gray-300 rounded-full">
-          <div
-            className="absolute top-0 left-0 h-full bg-green-500 rounded-full"
-            style={{
-              width: `${
-                ((orderStatuses.indexOf(orderDetails.status) + 1) / orderStatuses.length) * 100
-              }%`,
-            }}
-          ></div>
-        </div>
-      </div>
-     </div>
 
-      {/* Order Items */}
-      <div className="bg-white p-6  rounded-lg shadow-lg">
-        <h4 className="text-lg font-semibold text-gray-700 mb-4">Your Items</h4>
-        {orderDetails.items.map((item, index) => (
-          <div
-            key={index}
-            className="flex items-center justify-between p-4 border-b last:border-none"
-          >
-            {/* Product Image */}
-            <img
-              src={item.imageUrl}
-              alt={item.name}
-              className="w-16 h-16 object-cover rounded-md shadow-md"
-            />
-            {/* Product Info */}
-            <div className="flex-1 ml-4">
-              <h5 className="font-bold text-gray-700">{item.name}</h5>
-              <p className="text-sm text-gray-500">Quantity: {item.quantity}</p>
+            {/* Order Items */}
+            <div className="bg-white p-6 rounded-2xl shadow-lg border mt-2 border-gray-100 ">
+
+                {/* Total Section */}
+                <div className=" pt-6 border-t-2 border-dashed border-gray-100">
+                    <div className='flex justify-between'>
+                        <h4 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                            <span className="w-2 h-6 bg-green-500 rounded-full"></span> Your Items
+                        </h4>
+                        <div className="flex flex-col items-end">
+                            <div className="flex gap-10 mb-2">
+                                <span className="text-gray-500 font-bold">Subtotal:</span>
+                                <span className="font-bold text-gray-800 text-right w-24">Tk {order.totalPrice}</span>
+                            </div>
+                            <div className="flex gap-10 mb-4">
+                                <span className="text-gray-500 font-bold">Delivery Fee:</span>
+                                <span className="font-bold text-gray-800 text-right w-24 text-green-600">Free</span>
+                            </div>
+                            <div className="flex gap-10 py-3 px-6 bg-green-600 rounded-2xl text-white shadow-xl">
+                                <h5 className="text-2xl font-black uppercase">Grand Total:</h5>
+                                <h5 className="text-2xl font-black">Tk {order.totalPrice}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                    {order.products.map((item, index) => (
+                        <div key={index} className="flex items-center justify-between p-4 border-b border-gray-50 last:border-none hover:bg-gray-50 transition-all rounded-xl">
+                            <div className="flex items-center">
+                                {/* Product Image - productId থেকে ডাটা আসছে কি না চেক করুন */}
+                                <img
+                                    src={item.productId?.images?.[0] || item.productId?.image || "https://via.placeholder.com/150"}
+                                    alt={item.productName}
+                                    className="w-20 h-20 object-cover rounded-xl shadow-sm border border-gray-100"
+                                />
+
+
+                                <div className="ml-6">
+                                    <h5 className="font-bold text-gray-800 text-lg">{item.productName}</h5>
+                                    <p className="text-sm text-gray-500 font-medium">Unit Price: Tk {item.price}</p>
+                                    <p className="text-sm text-green-600 font-bold">Qty: {item.quantity}</p>
+                                </div>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-xl font-black text-gray-900">Tk {item.price * item.quantity}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+
             </div>
-            {/* Price */}
-            <p className="text-lg font-bold text-black">Tk {item.price * item.quantity}</p>
-          </div>
-        ))}
-        {/* Total */}
-        <div className="flex justify-end items-center mt-6">
-          <h5 className="text-xl font-bold text-gray-800">
-            Total: <span className="text-black">Tk {orderDetails.total}</span>
-          </h5>
         </div>
-      </div>
-    </div>
-  );
+    );
 };
 
 export default MyOrder;

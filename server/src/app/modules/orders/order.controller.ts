@@ -3,82 +3,139 @@ import { OrderServices } from './order.service';
 import catchAsync from '../../utils/catchAsync';
 import sendResponse from '../../utils/sendResponse';
 import { StatusCodes } from 'http-status-codes';
+// @ts-expect-error: sslcommerz-lts types not available
+import SSLCommerzPayment from 'sslcommerz-lts';
 
-// create order
-
+// ১. নতুন অর্ডার তৈরি এবং পেমেন্ট গেটওয়েতে পাঠানো
 const createOrder = catchAsync(async (req, res) => {
- 
     const orderData = req.body;
-    // const parsedOrderData = orderValidationSchema.parse(orderData);
-    const result = await OrderServices.createOrderIntoDB(orderData);
+    const transactionId = `TXN-${Date.now()}`;
 
-    sendResponse(res,{
-      statusCode:StatusCodes.OK,
-      success: true,
-      message: 'Order created successfully!',
-      data: result,
-    });
-  
+    const finalOrderData = {
+        ...orderData,
+        tran_id: transactionId,
+        paymentStatus: 'pending',
+        orderStatus: 'pending'
+    };
+
+    // সার্ভিস এখন প্রোডাক্টের অ্যারে চেক করবে এবং স্টক কমাবে
+    const result = await OrderServices.createOrderIntoDB(finalOrderData);
+
+    // SSLCommerz-এ দেখানোর জন্য সব প্রোডাক্টের নাম একসাথে করছি
+    const allProductNames = result.products
+        .map((p: any) => p.productName)
+        .join(', ');
+
+    // SSLCommerz কনফিগারেশন
+    const data = {
+        total_amount: result.totalPrice, // টোটাল প্রাইস সরাসরি ডাটাবেজ রেজাল্ট থেকে নিচ্ছি
+        currency: 'BDT',
+        tran_id: transactionId,
+        success_url: `https://nature-nest-backend.onrender.com/api/v1/payment/success/${transactionId}`,
+        fail_url: `https://nature-nest-backend.onrender.com/api/v1/payment/fail/${transactionId}`,
+        cancel_url: `https://nature-nest-backend.onrender.com/api/v1/payment/cancel/${transactionId}`,
+        shipping_method: 'Courier',
+        product_name: allProductNames || 'Nature Nest Products',
+        product_category: 'Nursery',
+        product_profile: 'general',
+        cus_name: result.name,
+        cus_email: result.email,
+        cus_add1: result.address,
+        cus_city: 'Dhaka',
+        cus_country: 'Bangladesh',
+        cus_phone: result.phone,
+
+        ship_name: result.name,      
+        ship_add1: result.address,   
+        ship_city: 'Dhaka',
+        ship_state: 'Dhaka',
+        ship_postcode: 1000,
+        ship_country: 'Bangladesh',
+    };
+
+const isLive = process.env.SSL_IS_LIVE === 'true'; 
+
+    const sslcz = new SSLCommerzPayment(
+        process.env.SSL_STORE_ID,
+        process.env.SSL_STORE_PASS,
+        isLive 
+    );
+
+    const apiResponse = await sslcz.init(data);
+
+    if (apiResponse?.GatewayPageURL) {
+        // যদি লিঙ্ক পাওয়া যায় তবেই রেসপন্স পাঠান
+        sendResponse(res, {
+            statusCode: StatusCodes.OK,
+            success: true,
+            message: 'Order created and payment initialized!',
+            data: {
+                order: result,
+                url: apiResponse.GatewayPageURL
+            },
+        });
+    } else {
+        // কেন লিঙ্ক আসেনি সেটি টার্মিনালে প্রিন্ট করুন
+        console.error("SSLCommerz Initialization Failed:", apiResponse);
+
+        // ইউজারকে এরর মেসেজ দিন
+        res.status(StatusCodes.BAD_REQUEST).json({
+            success: false,
+            message: apiResponse?.failedreason || "Payment initiation failed. Check server logs.",
+            data: apiResponse
+        });
+    }
 });
 
-// get all order
-
-const getAllOrders = catchAsync( async (req, res) => {
-  try {
+// ২. সব অর্ডার দেখার জন্য
+const getAllOrders = catchAsync(async (req, res) => {
     const { email } = req.query as { email: string };
-
     const result = await OrderServices.getAllOrdersFromDB(email);
 
-    if(email){
-      res.status(200).json({
+    sendResponse(res, {
+        statusCode: StatusCodes.OK,
         success: true,
-        message: 'Orders fetched successfully for user email!',
+        message: email ? 'Orders fetched for user!' : 'All orders fetched!',
         data: result,
-      });
-    }else{
-      res.status(200).json({
-        success: true,
-        message: 'Orders fetched successfully!',
-        data: result,
-      });
-    }
-  } catch (error: any) {
-    res.status(500).json({
-      success: false,
-      message: error.message || 'Something went wrong',
-      error,
     });
-  }
 });
 
-//get single order
+// ৩. ইমেইল দিয়ে স্পেসিফিক ইউজারের অর্ডার দেখা
+const getOrdersByEmail = catchAsync(async (req, res) => {
+    const { email } = req.params;
+    const result = await OrderServices.getAllOrdersFromDB(email);
 
-const getSingleOrder =catchAsync( async (req, res) => {
-  try {
+    sendResponse(res, {
+        statusCode: StatusCodes.OK,
+        success: true,
+        message: 'User orders fetched successfully!',
+        data: result,
+    });
+});
+
+// ৪. সিঙ্গেল অর্ডার আইডি দিয়ে দেখা
+const getSingleOrder = catchAsync(async (req, res) => {
     const { orderId } = req.params;
     const result = await OrderServices.getSingleOrderFromDB(orderId);
 
     if (!result) {
-      return res
-        .status(404)
-        .json({ success: false, message: 'Order not found' });
+        return res.status(StatusCodes.NOT_FOUND).json({
+            success: false,
+            message: 'Order not found',
+        });
     }
 
-    res.status(200).json({
-      success: true,
-      message: 'Order fetched successfully!',
-      data: result,
+    sendResponse(res, {
+        statusCode: StatusCodes.OK,
+        success: true,
+        message: 'Order fetched successfully!',
+        data: result,
     });
-  } catch (err: any) {
-    res.status(500).json({
-      success: false,
-      message: 'Order not found',
-    });
-  }
 });
 
 export const OrderControllers = {
-  createOrder,
-  getAllOrders,
-  getSingleOrder,
+    createOrder,
+    getAllOrders,
+    getSingleOrder,
+    getOrdersByEmail,
 };

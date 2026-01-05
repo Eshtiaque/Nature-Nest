@@ -10,6 +10,7 @@ import { ReviewRoutes } from "../app/modules/Review/Review.route";
 
 
 import { classifyDiseaseController } from '../app/controller/MLController'; 
+import { PaymentRoutes } from "../app/modules/Payment/payment.route";
 
 
 const router = Router();
@@ -54,6 +55,11 @@ const moduleRoutes = [
     {
         path: '/reviews',
         route: ReviewRoutes
+    },
+    // *** ২. পেমেন্ট মডিউলটি এখানে যুক্ত করা হলো ***
+    {
+        path: '/payment',
+        route: PaymentRoutes
     }
 
 ]

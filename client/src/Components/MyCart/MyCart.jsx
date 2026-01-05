@@ -2,9 +2,11 @@ import React, { useState, useEffect, useContext } from 'react';
 import { toast } from 'react-toastify'; // Assuming you're using 'react-toastify' for notifications
 import useAuth from '../../hooks/useAuth';
 import { CartContext } from '../NavBar/CartContext';
+import { useNavigate } from 'react-router-dom';
 
 const CartSection = ({ customClass = '' }) => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const userEmail = user?.email;
   console.log(userEmail);
   const { fetchCartData } = useContext(CartContext);
@@ -36,6 +38,8 @@ const CartSection = ({ customClass = '' }) => {
       fetchProducts();
     }
   }, [userEmail]);
+
+  
 
   // Function to increase quantity
   const handleIncrease = async (id) => {
@@ -139,10 +143,27 @@ const CartSection = ({ customClass = '' }) => {
     );
   };
 
-  // Confirm the order
+
   const handleConfirmOrder = () => {
+    if (products.length === 0) {
+      return toast.error("Your cart is empty!");
+    }
+
+    // অর্ডার পেজের জন্য ডাটা ফরম্যাট করা
+    const checkoutData = products.map((item) => ({
+      id: item.productId._id,
+      name: item.productId.name,
+      price: item.productId.price,
+      quantity: item.quantity,
+      imageUrl: item.productId.images[0]
+    }));
+
+    // লোকাল স্টোরেজে সেভ করা (যাতে রিফ্রেশ করলেও ডাটা না যায়)
+    localStorage.setItem('checkoutItems', JSON.stringify(checkoutData));
+    localStorage.setItem('checkoutEmail', userEmail || "");
+
     toast.success('Order confirmed successfully');
-    // Optionally, handle any further order-related actions like redirecting to checkout
+    navigate('/order'); // এখন নেভিগেট করুন
   };
 
   return (

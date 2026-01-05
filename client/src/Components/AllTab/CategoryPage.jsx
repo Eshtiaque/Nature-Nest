@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import notGetTree from "/Assets/dashboard/notgetTree.png"
 import useAuth from "../../hooks/useAuth";
 import { toast } from "sonner";
@@ -9,6 +9,7 @@ import { CartContext } from "../NavBar/CartContext";
 const CategoryPage = () => {
 
     const { user } = useAuth();
+    const navigate = useNavigate();
     const { fetchCartData } = useContext(CartContext);
     const { category, subcategory } = useParams(); // Get category and subcategory from the URL
     const [products, setProducts] = useState([]); // All products fetched from API
@@ -24,6 +25,23 @@ const CategoryPage = () => {
         minQuantity: 1,
         maxQuantity: 100,
     });
+
+    const handleBuyNow = (product) => {
+        const orderItem = [{
+            id: product._id,
+            name: product.name,
+            price: product.price,
+            quantity: 1, // ক্যাটাগরি পেজ থেকে সরাসরি ১টি গাছই কেনা হবে
+            imageUrl: product.images?.[0] || "https://via.placeholder.com/150"
+        }];
+
+        // লোকাল স্টোরেজে সেভ করা হচ্ছে যাতে রিফ্রেশ করলে ডাটা না যায়
+        localStorage.setItem('checkoutItems', JSON.stringify(orderItem));
+        localStorage.setItem('checkoutEmail', user?.email || "");
+
+        // এরপর ম্যানুয়ালি অর্ডার পেজে পাঠানো
+        navigate('/order');
+    };
 
     // Fetch products from the backend
     useEffect(() => {
@@ -401,13 +419,12 @@ else {
                                     {/* Action Buttons */}
                                     <div className="flex gap-2 mt-4">
                                         {/* Buy Now Button */}
-                                        <Link
-                                            //to={`/product/${product._id}`}
-                                            to={"/order"}
-                                            className="flex-1 btn text-white rounded-lg btn-sm bg-gradient-to-r from-green-500 to-green-700 font-semibold hover:bg-green-600 hover:scale-105 transform transition"
-                                        >
-                                            Buy Now
-                                        </Link>
+                                        <button
+                                        onClick={() => handleBuyNow(product)} 
+                                        className="flex-1 btn text-white rounded-lg btn-sm bg-gradient-to-r from-green-500 to-green-700 font-semibold hover:scale-105 transform transition"
+                                    >
+                                        Buy Now
+                                    </button>
 
                                         {/* Add to Cart Button */}
                                         <button

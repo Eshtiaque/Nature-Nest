@@ -176,7 +176,7 @@ const TopNav = () => {
                     <div className="dropdown dropdown-end">
                         <label tabIndex={0} className="btn btn-ghost btn-circle avatar">
                             <div className="w-10 lg:w-12 rounded-full border-2 border-green-500">
-                                <img src={user?.photoURL} alt="" />
+                                <img src={dbUser?.image || user?.photoURL || "https://via.placeholder.com/150"} alt="" />
                             </div>
                         </label>
                         <ul tabIndex={0} className="dropdown-content menu rounded-box border-b border-t border-gray-200 menu-sm bg-base-100 z-[1] mt-3 w-52 shadow-xl">

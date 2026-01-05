@@ -46,9 +46,38 @@ const CreateAdmin = catchAsync(async(req, res)=>{
 
   })
 
+// user.controller.ts
+const updateUser = catchAsync(async (req, res) => {
+  const { email } = req.params;
+  const payload = req.body;
+
+
+  // টার্মিনালে চেক করার জন্য ডিবাগ লগ
+  console.log("Request received to update email:", email);
+  console.log("Update Payload:", payload);
+  
+  const result = await UserServices.updateUserInDB(email, payload);
+
+  if (!result) {
+      return res.status(StatusCodes.NOT_FOUND).json({
+          success: false,
+          message: 'User not found in database to update!',
+          data: null
+      });
+  }
+
+  sendResponse(res, {
+    statusCode: StatusCodes.OK,
+    success: true,
+    message: 'User profile updated successfully',
+    data: result,
+  });
+});
+
   export const userControllers ={
     createCustomer,
     CreateAdmin,
-    getSingleUser
+    getSingleUser,
+    updateUser
   }
   

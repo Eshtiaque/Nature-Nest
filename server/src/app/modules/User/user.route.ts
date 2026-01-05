@@ -18,5 +18,7 @@ router.post('/create-admin',
 
 router.get('/:email', userControllers.getSingleUser);
 
+router.patch('/:email', userControllers.updateUser);
+
 
 export const UserRoutes = router;

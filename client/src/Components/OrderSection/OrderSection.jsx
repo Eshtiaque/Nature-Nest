@@ -1,192 +1,224 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-
+const bdDistricts = [
+    "Bagerhat", "Bandarban", "Barguna", "Barisal", "Bhola", "Bogra", "Brahmanbaria", "Chandpur", "Chittagong", "Chuadanga", "Comilla", "Cox's Bazar", "Dhaka", "Dinajpur", "Faridpur", "Feni", "Gaibandha", "Gazipur", "Gopalganj", "Habiganj", "Jamalpur", "Jessore", "Jhalokati", "Jhenaidah", "Joypurhat", "Khagrachhari", "Khulna", "Kishoreganj", "Kurigram", "Kushtia", "Lakshmipur", "Lalmonirhat", "Madaripur", "Magura", "Manikganj", "Meherpur", "Moulvibazar", "Munshiganj", "Mymensingh", "Naogaon", "Narail", "Narayanganj", "Narsingdi", "Natore", "Nawabganj", "Netrakona", "Nilphamari", "Noakhali", "Pabna", "Panchagarh", "Patuakhali", "Pirojpur", "Rajbari", "Rajshahi", "Rangamati", "Rangpur", "Satkhira", "Shariatpur", "Sherpur", "Sirajganj", "Sunamganj", "Sylhet", "Tangail", "Thakurgaon"
+];
 const OrderSection = () => {
-    // Initial product data
-    const [products, setProducts] = useState([
-      {
-        id: 1,
-        name: 'Mango Tree',
-        price: 1500,
-        quantity: 1,
-        imageUrl: 'https://backyardcitrustrees.com/cdn/shop/files/Mango-Classic_a3c9aa09-4dc5-4b73-975f-c80607bef74f_669x669.jpg?v=1702661686',
-        category: 'Fruit Tree'
-      },
-      {
-        id: 2,
-        name: 'Apple Tree',
-        price: 1200,
-        quantity: 1,
-        imageUrl: 'https://onlineorchards.com/cdn/shop/products/granny1_edae09f8-feac-4066-b741-707586f2f3d2_345x@2x.jpg?v=1673300565',
-        url: '/fruit/green-apples',
-        category: 'Fruit Tree'
-      },
-      {
-        id: 3,
-        name: 'Fresh Oranges',
-        price: 1000,
-        quantity: 1,
-        imageUrl: 'https://cdn1.bloomingdesert.com/wp-content/uploads/2016/11/orange-tree-plant-care.jpg',
-        url: '/fruit/fresh-oranges',
-        category: 'Fruit Tree'
-      },
-        
+    const location = useLocation();
+    const navigate = useNavigate();
+    const dropdownRef = useRef(null);
 
+    // ১. স্টেট ডিক্লেয়ারেশন (সরাসরি লোকাল স্টোরেজ চেক করবে)
+    const [products, setProducts] = useState(() => {
+        const savedProducts = localStorage.getItem('checkoutItems');
+        return location.state?.products || (savedProducts ? JSON.parse(savedProducts) : []);
+    });
 
-    ]);
+    const [userEmail, setUserEmail] = useState(() => {
+        const savedEmail = localStorage.getItem('checkoutEmail');
+        return location.state?.email || savedEmail || "";
+    });
 
-    // Function to increase quantity
-    const handleIncrease = (id) => {
-        const updatedProducts = products.map((product) =>
-            product.id === id
-                ? { ...product, quantity: product.quantity + 1 }
-                : product
-        );
+    const [billingDetails, setBillingDetails] = useState({
+        name: '',
+        phone: '',
+        address: '',
+        district: '',
+        subDistrict: '',
+    });
+
+    const handleRemoveItem = (id) => {
+        const updatedProducts = products.filter(item => (item._id || item.id) !== id);
         setProducts(updatedProducts);
+
+        // লোকাল স্টোরেজ আপডেট করা যাতে রিফ্রেশ করলে ফিরে না আসে
+        localStorage.setItem('checkoutItems', JSON.stringify(updatedProducts));
+
+        toast.error("Item removed from order");
+
+        // যদি সব আইটেম রিমুভ হয়ে যায়, তবে শপে পাঠিয়ে দেওয়া
+        if (updatedProducts.length === 0) {
+            localStorage.removeItem('checkoutItems');
+            navigate('/');
+        }
     };
 
-    // Function to decrease quantity
-    const handleDecrease = (id) => {
-        const updatedProducts = products.map((product) =>
-            product.id === id && product.quantity > 1
-                ? { ...product, quantity: product.quantity - 1 }
-                : product
+    // ৩. যদি ডাটা একেবারেই না থাকে তবে ইউজারকে শপে পাঠানো
+    if (products.length === 0) {
+        return (
+            <div className="text-center mt-20">
+                <h2 className="text-xl mb-4">Your cart is empty!</h2>
+                <button
+                    onClick={() => navigate('/')}
+                    className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                >
+                    Back to Shop
+                </button>
+            </div>
         );
-        setProducts(updatedProducts);
-    };
-
-    // Calculate total cost
-    const calculateTotal = () => {
-        return products.reduce(
-            (total, product) => total + product.price * product.quantity,
-            0
-        );
-    };
-
-    const handlesSubmit =()=>{
-      toast.success("Order Confirm")
     }
 
+    const [searchTerm, setSearchTerm] = useState("");
+    const [isOpen, setIsOpen] = useState(false);
+
+    // ২. ড্রপডাউনের বাইরে ক্লিক করলে সেটি বন্ধ করার লজিক
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setIsOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
+
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setBillingDetails({ ...billingDetails, [name]: value });
+    };
+
+    const selectDistrict = (dist) => {
+        setBillingDetails({ ...billingDetails, district: dist });
+        setSearchTerm(dist);
+        setIsOpen(false);
+    };
+
+    const filteredDistricts = bdDistricts.filter(dist =>
+        dist.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    const calculateTotal = () => products.reduce((t, p) => t + p.price * p.quantity, 0);
+
+    const handlesSubmit = async (e) => {
+        e.preventDefault();
+
+        if (!billingDetails.name || !billingDetails.phone || !billingDetails.address) {
+            return toast.error("Please provide all shipping information!");
+        }
+
+        const orderData = {
+            email: userEmail,
+            name: billingDetails.name,
+            phone: billingDetails.phone,
+            address: `${billingDetails.address}, ${billingDetails.subDistrict}, ${billingDetails.district}`,
+            products: products.map(p => ({
+                productId: p._id || p.id,
+                quantity: p.quantity
+            }))
+        };
+
+        try {
+            const response = await fetch('https://nature-nest-backend.onrender.com/api/v1/orders/create-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            });
+
+            const data = await response.json();
+            console.log("Backend Response:", data);
+
+            if (data.success && data.data.url) {
+                // ৪. অর্ডার সাকসেস হলে লোকাল স্টোরেজ ক্লিয়ার করে দেওয়া
+                localStorage.removeItem('checkoutItems');
+                localStorage.removeItem('checkoutEmail');
+
+                window.location.replace(data.data.url);
+            } else {
+                toast.error(data.message || "Order failed!");
+            }
+        } catch (error) {
+            toast.error("Server connection failed!");
+        }
+    };
+
     return (
-        <div className="container max-w-7xl mx-auto lg:p-4 md:p-4  z-10 p-4 relative ">
-            <h2 className="text-center text-2xl mt-6 font-bold mb-6 text-black">
-  To complete your order, please enter your name, mobile number, and address.
-</h2>
+        <div className="container max-w-7xl mx-auto p-4 z-10 relative">
+            <h2 className="text-center text-2xl font-bold mb-8">Checkout</h2>
 
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                {/* Billing Form */}
+                <div className="space-y-4">
+                    <h3 className="text-xl font-semibold border-b pb-2">Shipping Information</h3>
+                    <input name="name" onChange={handleInputChange} className="w-full p-3 border rounded focus:outline-green-600" placeholder="Full Name *" required />
+                    <input name="phone" onChange={handleInputChange} className="w-full p-3 border rounded focus:outline-green-600" placeholder="Mobile Number *" required />
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="relative" ref={dropdownRef}>
+                            <input
+                                type="text"
+                                value={searchTerm || billingDetails.district}
+                                onChange={(e) => {
+                                    setSearchTerm(e.target.value);
+                                    setIsOpen(true);
+                                }}
+                                onFocus={() => setIsOpen(true)}
+                                className="w-full p-3 border rounded focus:outline-green-600 bg-white"
+                                placeholder="Search District *"
+                                required
+                            />
+                            {isOpen && (
+                                <ul className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-xl max-h-48 overflow-y-auto">
+                                    {filteredDistricts.length > 0 ? (
+                                        filteredDistricts.map((dist) => (
+                                            <li
+                                                key={dist}
+                                                onClick={() => selectDistrict(dist)}
+                                                className="p-3 hover:bg-green-50 cursor-pointer border-b last:border-0 text-gray-700 transition-colors"
+                                            >
+                                                {dist}
+                                            </li>
+                                        ))
+                                    ) : (
+                                        <li className="p-3 text-gray-400 italic">No district found</li>
+                                    )}
+                                </ul>
+                            )}
+                        </div>
+                        <input name="subDistrict" onChange={handleInputChange} className="p-3 border rounded focus:outline-green-600" placeholder="Sub-district *" />
+                    </div>
+                    <textarea name="address" onChange={handleInputChange} className="w-full p-3 border rounded h-32 focus:outline-green-600" placeholder="Full Street Address *"></textarea>
+                </div>
 
-            {/* Billing Details & Product Details */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-                {/* Left Column - Billing Details */}
-                <div>
-  <h3 className="font-bold text-lg mb-4">Billing Details</h3>
-  <form className="space-y-4">
-    <div>
-      <label className="block text-gray-700">Enter your name *</label>
-      <input type="text" className="w-full p-2 border border-gray-300 rounded-lg" placeholder="Enter your full name" />
-    </div>
-    <div>
-      <label className="block text-gray-700">Enter your mobile number *</label>
-      <input type="text" className="w-full p-2 border border-gray-300 rounded-lg" placeholder="Enter 11-digit mobile number" />
-    </div>
-    <div>
-      <label className="block text-gray-700">Select district *</label>
-      <select className="w-full p-2 border border-gray-300 rounded-lg">
-        <option>Select district</option>
-        <option>Dhaka</option>
-        <option>Chittagong</option>
-        <option>Other</option>
-      </select>
-    </div>
-    <div>
-      <label className="block text-gray-700">Select sub-district *</label>
-      <select className="w-full p-2 border border-gray-300 rounded-lg">
-        <option>Select sub-district</option>
-        <option>Sub-district 1</option>
-        <option>Sub-district 2</option>
-      </select>
-    </div>
-    <div>
-      <label className="block text-gray-700">Full address</label>
-      <textarea className="w-full p-2 border border-gray-300 rounded-lg" placeholder="House number, road, unit, district..."></textarea>
-    </div>
-    <div>
-      <label className="block text-gray-700">Note (optional)</label>
-      <textarea className="w-full p-2 border border-gray-300 rounded-lg" placeholder="Any special requests"></textarea>
-    </div>
-  </form>
-</div>
+                {/* Order Summary */}
+                <div className="bg-gray-50 p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 className="text-xl font-semibold mb-4">Order Summary</h3>
+                    <div className="divide-y max-h-96 overflow-y-auto pr-2">
+                        {products.map((item) => (
+                            <div key={item._id || item.id} className="py-4 flex justify-between items-center">
 
+                                <div className="flex items-center gap-3">
+                                    {/* ক্রস বাটন - ২. এখানে রিমুভ লজিক যোগ করা হয়েছে */}
+                                    <button
+                                        onClick={() => handleRemoveItem(item._id || item.id)}
+                                        className="text-red-400 hover:text-red-600 font-bold transition-colors text-lg pr-2"
+                                        title="Remove item"
+                                    >
+                                        ✕
+                                    </button>
+                                    <img
+                                        src={item.imageUrl || "https://via.placeholder.com/50"}
+                                        alt={item.name}
+                                        className="w-14 h-14 object-cover rounded-lg border border-gray-200 shadow-sm bg-white"
+                                    />
 
-                {/* Right Column - Product Details */}
-                <div className="container max-w-5xl mx-auto lg:p-4 md:p-4">
-      <h3 className="font-bold text-lg mb-4 text-center lg:text-left">
-        Product Details
-      </h3>
-
-      {/* Product Cards */}
-      <div className="space-y-4">
-        {products.map((product) => (
-          <div
-            key={product.id}
-            className="bg-white rounded-xl shadow-lg p-4 flex flex-row lg:flex-row justify-between items-center relative"
-          >
-            {/* Product Image */}
-            <img
-              src={product.imageUrl}
-              alt={product.name}
-              className="w-24 h-auto mb- lg:mb-0 object-cover rounded-md transition-transform transform hover:scale-105"
-            />
-
-            {/* Product Info */}
-            <div className="ps-2 lg:text-left lg:flex-1 lg:ml-6">
-              <h4 className="font-bold lg:text-xl text-sm mb-1 text-gray-900">{product.name}</h4>
-              <p className="text-gray-500 lg:text-lg text-sm">Tk {product.price}</p>
-              
-            </div>
-
-            {/* Quantity Control */}
-            <div className="flex lg:flex-row md:flex-row flex-row items-center mt-4 lg:mt-0">
-              <button
-                onClick={() => handleDecrease(product.id)}
-                className="px-3 py-1 bg-gray-200 rounded-l-lg hover:bg-gray-300 text-gray-700 transition-colors"
-              >
-                -
-              </button>
-              <span className="mx-2 text-xl font-semibold">{product.quantity}</span>
-              <button
-                onClick={() => handleIncrease(product.id)}
-                className="px-3 py-1 bg-gray-200 rounded-r-lg hover:bg-gray-300 text-gray-700 transition-colors"
-              >
-                +
-              </button>
-            </div>
-
-            {/* Price and Remove */}
-            <div className="flex flex-col items-center lg:items-end mt-4 lg:mt-0 lg:w-28 lg:ps-0 md:ps-0 ps-6">
-              <p className="font-bold text-lg text-green-600">
-                Tk {product.price * product.quantity}
-              </p>
-              <button
-                onClick={() => handleRemove(product.id)}
-                className="text-red-500 hover:text-red-600 text-sm mt-2 transition-colors"
-              >
-                Remove
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Total Section */}
-      <div className="sticky bottom-0 bg-white p-4 rounded-lg shadow-lg mt-6 text-right">
-      <p className="font-xl text-sm  text-gray-800 ">Total: <span className='font-black text-2xl px-2'>{calculateTotal()}</span> TAKA</p>
-        <button 
-        onClick={handlesSubmit}
-         className="bg-green-600 text-white py-3 px-6 mt-4 rounded-lg w-full  transition-transform transform hover:scale-105">
-          Confirm Your Order Tk {calculateTotal()}
-        </button>
-      </div>
-    </div>
+                                    <p className="font-medium text-gray-800">{item.name}</p>
+                                    <p className="text-sm text-gray-500">Quantity: {item.quantity}</p>
+                                </div>
+                                <p className="font-semibold text-gray-900">Tk {item.price * item.quantity}</p>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="border-t mt-4 pt-4 flex justify-between text-xl font-bold text-green-800">
+                        <span>Total:</span>
+                        <span>Tk {calculateTotal()}</span>
+                    </div>
+                    <button
+                        onClick={handlesSubmit}
+                        className="w-full bg-green-700 text-white font-bold py-4 rounded-lg mt-6 hover:bg-green-800 transition-all shadow-md active:scale-95"
+                    >
+                        Confirm & Proceed to Payment
+                    </button>
+                </div>
             </div>
         </div>
     );

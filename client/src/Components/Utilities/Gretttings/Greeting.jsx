@@ -17,10 +17,7 @@ const Greeting = () => {
         }
     }, [user?.email]);
 
-    // যদি ইউজার লগইন করা থাকে, তবে নাম দেখাবে। 
-    // ১. ডাটাবেজের নাম (dbUser.name)
-    // ২. ফায়ারবেসের নাম (user.displayName)
-    // ৩. কোনোটাই না থাকলে 'Guest'
+
     const nameToShow = dbUser?.name || user?.displayName || (user ? 'User' : 'Guest');
 
     return (

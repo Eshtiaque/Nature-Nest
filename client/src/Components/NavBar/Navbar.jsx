@@ -21,28 +21,43 @@ const Navbar = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isLogin, setIsLogin] = useState(true); // Track if it's login or signup
     const displayPhoto = user?.photoURL || "Default Name"; // Use optional chaining
+
+    const [dbUser, setDbUser] = useState(null);
+
+    useEffect(() => {
+        const fetchDbUser = async () => {
+            if (user?.email) {
+                const res = await fetch(`https://nature-nest-backend.onrender.com/api/v1/users/${user.email}`);
+                const data = await res.json();
+                if (data.success) {
+                    setDbUser(data.data);
+                }
+            }
+        };
+        fetchDbUser();
+    }, [user?.email]);
     //const [cartData, setCartData] = useState(null);
 
-//     const fetchCartData = async (email) => {
-//         try {
-//           const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/cart/${email}`);
-//           const result = await response.json();
-//           if (result.success) {
-//             setCartData(result.data);
-//             console.log(result.data);
-//           } else {
-//             console.error('Failed to fetch cart data');
-//           }
-//         } catch (error) {
-//           console.error('Error fetching cart data:', error);
-//         }
-//       };
+    //     const fetchCartData = async (email) => {
+    //         try {
+    //           const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/cart/${email}`);
+    //           const result = await response.json();
+    //           if (result.success) {
+    //             setCartData(result.data);
+    //             console.log(result.data);
+    //           } else {
+    //             console.error('Failed to fetch cart data');
+    //           }
+    //         } catch (error) {
+    //           console.error('Error fetching cart data:', error);
+    //         }
+    //       };
 
-// useEffect(() => {
-//         if (user?.email) {
-//             fetchCartData(user.email);
-//         }
-//     }, [user, isModalOpen]);
+    // useEffect(() => {
+    //         if (user?.email) {
+    //             fetchCartData(user.email);
+    //         }
+    //     }, [user, isModalOpen]);
 
 
     console.log(displayPhoto);
@@ -150,7 +165,7 @@ const Navbar = () => {
                                     {user && user ?
                                         <img
                                             className='lg:w-10 md:w-10 sm:w-10 w-8'
-                                            src={user?.photoURL}
+                                            src={dbUser?.image || user?.photoURL || "default-avatar.png"}
                                             alt="" />
                                         :
                                         <img

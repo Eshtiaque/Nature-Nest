@@ -2,109 +2,94 @@ import { Product } from '../Product/Product.model';
 import { Order } from './order.interface';
 import { OrderModel } from './order.model';
 
-// create order
 
-const createOrderIntoDB = async (order: Order) => {
-  // find the product
-  const product = await Product.findById(order.productId);
+const createOrderIntoDB = async (orderData: Order) => {
+  let calculatedTotalPrice = 0; 
 
-  // if product is not found, throw an error
-  if (!product) {
-    throw new Error('Product not found');
+  for (const item of orderData.products) {
+    const product = await Product.findById(item.productId);
+
+    if (!product) {
+      throw new Error(`Product with ID ${item.productId} not found!`);
+    }
+
+    if (product.status === 'inactive' || product.quantity < item.quantity) {
+      throw new Error(`Product '${product.name}' is unavailable or out of stock!`);
+    }
+
+    // *** ম্যাজিক এখানে: ডাটাবেজ থেকে আসল দাম এবং নাম সেট করা হচ্ছে ***
+    item.price = product.price; 
+    item.productName = product.name;
+
+    // মোট দামের সাথে এই আইটেমের দাম যোগ করা
+    calculatedTotalPrice += item.price * item.quantity;
+
+    // স্টক কমানো
+    const newQuantity = product.quantity - item.quantity;
+    await Product.findByIdAndUpdate(item.productId, {
+      quantity: newQuantity,
+      status: newQuantity > 0 ? 'active' : 'inactive',
+    });
   }
 
-  // check stock
-  const isStock = product.status;
+  // অর্ডারের ফাইনাল totalPrice সেট করে দেওয়া
+  orderData.totalPrice = calculatedTotalPrice;
 
-  // if product is not in stock, throw an error
-  if (isStock == 'inactive' ) {
-    throw new Error('Product is not in stock');
-  }
-
-  // check stock availability
-  const isSufficientQuantity = product.quantity - order.quantity >= 0;
-
-  // if stock is insufficient, throw an error
-  if (!isSufficientQuantity) {
-    throw new Error('Insufficient quantity available in inventory');
-  }
-
-  // create order
-  const result = await OrderModel.create(order);
-
-  // calculate new quantity
-  const newQuantity = product.quantity - order.quantity;
-  //console.log(newQuantity);
-
-  // update stock and inStock status
-  const updatedProduct = await Product.findByIdAndUpdate(
-    product._id,
-    {
-      quantity: newQuantity, // Update the quantity
-      isStock: newQuantity > 0 ? "active" : "inactive", // Update isStock based on quantity
-    },
-    { new: true }
-   
-  );
-
-  // if the product update fails, throw an error
-  if (!updatedProduct) {
-    throw new Error('Failed to update product inventory');
-  }
-  console.log('Received Order:', order);
-
+  // এখন ডাটাবেজে সেভ করা
+  const result = await OrderModel.create(orderData);
   return result;
 };
 
-//get all order from database
-
+// ২. ইমেইল দিয়ে সব অর্ডার খুঁজে বের করা
 const getAllOrdersFromDB = async (email: string): Promise<Order[] | null> => {
-  const $regex = new RegExp(email, 'i');
-
-  const result = await OrderModel.find({
-    $or: [{ email: { $regex } }],
-  }).populate('productId', 'name');
+  const query = email ? { email: { $regex: new RegExp(email, 'i') } } : {};
+  
+  const result = await OrderModel.find(query)
+    .populate('products.productId', 'name images')
+    .sort({ createdAt: -1 });
+    
   return result;
 };
 
-
-//get single order from database
+// ৩. একটি নির্দিষ্ট অর্ডার আইডি দিয়ে দেখা
 const getSingleOrderFromDB = async (_id: string) => {
-  const result = await OrderModel.findOne({ _id }).populate('productId', 'name');
+  const result = await OrderModel.findOne({ _id }).populate('products.productId', 'name');
   return result;
 };
 
-
-
-/////////////////////////////////////////////////////////////////////////////////////
-// Retrieve orders based on email
+// ৪. retrieveOrdersFromDb ফাংশনটি const ব্যবহার করে ফিক্স করা হলো
 const retrieveOrdersFromDb = async (email: string): Promise<{ data: Order[] | null; message: string }> => {
   try {
-    let orders;
-    if (email) {
-      const $regex = new RegExp(email, 'i');
-      orders = await OrderModel.find({ email: { $regex } }).populate('productId', 'name');
-      return {
-        data: orders,
-        message: 'Orders fetched successfully for user email!',
-      };
-    } else {
-      orders = await OrderModel.find().populate('productId', 'name');
-      return { data: orders, message: 'Orders fetched successfully!' };
-    }
+    // এখানে আলাদা let orders; না লিখে সরাসরি query জেনারেট করে const ব্যবহার করা হয়েছে
+    const query = email ? { email: { $regex: new RegExp(email, 'i') } } : {};
+    
+    const orders = await OrderModel.find(query)
+      .populate('products.productId', 'name')
+      .sort({ createdAt: -1 });
+
+    return {
+      data: orders,
+      message: email ? 'Orders fetched successfully for user email!' : 'Orders fetched successfully!',
+    };
   } catch (error) {
-    console.error('Error retrieving orders');
+    console.error('Error retrieving orders', error);
     return { data: null, message: 'Error retrieving orders' };
   }
 };
 
-///////////////////////////////////////////////////////////////////////////////////////
-
-
+const updatePaymentStatusIntoDB = async (tranId: string) => {
+  const result = await OrderModel.findOneAndUpdate(
+    { tran_id: tranId }, 
+    { paymentStatus: 'paid' },
+    { new: true }
+  );
+  return result;
+};
 
 export const OrderServices = {
   createOrderIntoDB,
   getAllOrdersFromDB,
   retrieveOrdersFromDb,
   getSingleOrderFromDB,
+  updatePaymentStatusIntoDB
 };
