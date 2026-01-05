@@ -100,12 +100,27 @@ const deleteUser = catchAsync(async (req, res) => {
   });
 });
 
+const changeUserRole = catchAsync(async (req, res) => {
+  const { email } = req.params;
+  const { role } = req.body;
+
+  const result = await UserServices.changeUserRoleInDB(email, role);
+
+  sendResponse(res, {
+    statusCode: StatusCodes.OK,
+    success: true,
+    message: 'User role and ID updated successfully',
+    data: result,
+  });
+});
+
   export const userControllers ={
     createCustomer,
     CreateAdmin,
     getSingleUser,
     updateUser,
     getAllUsers,
-    deleteUser
+    deleteUser,
+    changeUserRole
   }
   

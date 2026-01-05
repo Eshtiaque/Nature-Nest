@@ -25,5 +25,10 @@ router.patch('/:email', userControllers.updateUser);
 
 router.delete('/:email', userControllers.deleteUser);
 
+router.patch(
+  '/change-role/:email', 
+  userControllers.changeUserRole
+);
+
 
 export const UserRoutes = router;

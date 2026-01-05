@@ -337,11 +337,99 @@ const getAllUsersFromDB = async () => {
   return result;
 };
 
+// user.service.ts
+
+const changeUserRoleInDB = async (email: string, newRole: 'admin' | 'customer') => {
+  const session = await mongoose.startSession();
+  try {
+    session.startTransaction();
+
+    // ১. ইউজার খুঁজে বের করা
+    const user = await User.findOne({ email }).session(session);
+    if (!user) {
+      throw new AppError(StatusCodes.NOT_FOUND, "User not found!");
+    }
+
+    // যদি রোল পরিবর্তন না হয় তবে এরর দেওয়া
+    if (user.role === newRole) {
+      throw new AppError(StatusCodes.BAD_REQUEST, `User is already an ${newRole}`);
+    }
+
+    const oldRole = user.role;
+    let newId = user.id;
+
+    // ২. মাইগ্রেশন লজিক (উভয় দিকের জন্য)
+
+    // কেস ১: কাস্টমার থেকে অ্যাডমিন করা
+    if (oldRole === 'customer' && newRole === 'admin') {
+      newId = await generatedAdminId(); // নতুন A- ID জেনারেট করা
+
+      const customerData = await Customer.findOne({ user: user._id }).session(session);
+      if (!customerData) throw new AppError(StatusCodes.NOT_FOUND, "Customer data not found!");
+
+      const adminPayload = {
+        id: newId,
+        user: user._id,
+        name: customerData.name,
+        email: customerData.email,
+        phone: customerData.phone,
+        image: customerData.image,
+        address: customerData.address,
+      };
+
+      await Admin.create([adminPayload], { session });
+      await Customer.deleteOne({ user: user._id }).session(session);
+    } 
+    
+    // কেস ২: অ্যাডমিন থেকে কাস্টমার করা
+    else if (oldRole === 'admin' && newRole === 'customer') {
+      newId = await generateCustomerId(); // নতুন C- ID জেনারেট করা (আপনার ইউটিলে এই ফাংশনটি থাকতে হবে)
+
+      const adminData = await Admin.findOne({ user: user._id }).session(session);
+      if (!adminData) throw new AppError(StatusCodes.NOT_FOUND, "Admin data not found!");
+
+      const customerPayload = {
+        id: newId,
+        user: user._id,
+        name: adminData.name,
+        email: adminData.email,
+        phone: adminData.phone,
+        image: adminData.image,
+        address: adminData.address,
+      };
+
+      await Customer.create([customerPayload], { session });
+      await Admin.deleteOne({ user: user._id }).session(session);
+    }
+
+    // ৩. মেইন ইউজার কালেকশনে আপডেট
+    const updatedUser = await User.findOneAndUpdate(
+      { email },
+      { role: newRole, id: newId },
+      { session, new: true }
+    );
+
+    await session.commitTransaction();
+    await session.endSession();
+
+    return updatedUser;
+
+  } catch (err: unknown) {
+    await session.abortTransaction();
+    await session.endSession();
+    
+    if (err instanceof AppError) throw err;
+    if (err instanceof Error) throw new AppError(StatusCodes.BAD_REQUEST, err.message);
+    throw new AppError(StatusCodes.BAD_REQUEST, "Failed to change role");
+  }
+};
+
 export const UserServices = {
   createCustomerIntoDB,
   createAdminIntoDB,
   getSingleUserFromDB,
   updateUserInDB,
   getAllUsersFromDB,
-  deleteUserByEmailFromDB
+  deleteUserByEmailFromDB,
+  changeUserRoleInDB
 };

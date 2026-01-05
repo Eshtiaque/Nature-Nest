@@ -70,22 +70,27 @@ useEffect(() => {
     setFilteredUsers(results);
 }, [searchTerm, roleFilter, sortOrder, users]);
 
-    const handleRoleChange = async (email, newRole) => {
-        try {
-            const response = await fetch(`${API_BASE}/${email}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ role: newRole })
-            });
-            const data = await response.json();
-            if (data.success) {
-                toast.success(`Role updated to ${newRole}`);
-                setUsers(users.map(u => u.email === email ? { ...u, role: newRole } : u));
-            }
-        } catch (error) {
-            toast.error("Update failed!");
+   const handleRoleChange = async (email, newRole) => {
+    try {
+        // নতুন এন্ডপয়েন্ট: /change-role/:email
+        const response = await fetch(`${API_BASE}/change-role/${email}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ role: newRole })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            toast.success(`User is now an ${newRole}! New ID: ${data.data.id}`);
+            fetchUsers();
+        } else {
+            toast.error(data.message || "Update failed!");
         }
-    };
+    } catch (error) {
+        toast.error("Migration error!");
+    }
+};
 
 // ৪. ডিলিট বাটন ক্লিক (মোডাল ওপেন)
     const handleDeleteClick = (user) => {
@@ -298,8 +303,8 @@ useEffect(() => {
                                                     onChange={(e) => handleRoleChange(user.email, e.target.value)}
                                                     className="border-1 border-gray-300 text-black font-bold py-1 px-1.5 rounded-md text-[11px] border-none outline-none focus:ring-1 focus:ring-green-400 cursor-pointer"
                                                 >
-                                                    <option value="customer text-green-100">CUSTOMER</option>
-                                                    <option value="admin text-red-100">ADMIN</option>
+                                                    <option value="customer">CUSTOMER</option>
+                                                    <option value="admin">ADMIN</option>
                                                 </select>
                                             </td>
 
