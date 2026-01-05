@@ -19,7 +19,7 @@ const [users, setUsers] = useState([]);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [userToDelete, setUserToDelete] = useState(null);
 
-    const API_BASE = "http://localhost:5000/api/v1/users";
+    const API_BASE = "https://nature-nest-backend.onrender.com/api/v1/users";
 
     useEffect(() => {
         const fetchUsers = async () => {
