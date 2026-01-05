@@ -32,8 +32,8 @@ const [dateRange, setDateRange] = useState([
             </h1>
 
             <div className="relative flex items-center gap-4 rounded-full p-1 ">
-                <span className="font-semibold text-gray-800  px-4 py-2 rounded-full shadow-md">
-                    {format(dateRange[0].startDate, 'MMMM d, yyyy')} - {format(dateRange[0].endDate, 'MMMM d, yyyy')}
+                <span className="font-semibold text-gray-800 px-4 py-2 rounded-full shadow-md bg-white">
+                    {format(dateRange[0].startDate, 'MMM d, yyyy')} - {format(dateRange[0].endDate, 'MMM d, yyyy')}
                 </span>
                 <button 
                     onClick={() => setShowPicker(!showPicker)} 
@@ -50,8 +50,8 @@ const [dateRange, setDateRange] = useState([
                             onChange={handleDateChange}
                             moveRangeOnFirstSelection={false}
                             ranges={dateRange}
-                            minDate={new Date(2024, 0, 1)}
-                            maxDate={new Date(2024, 4, 31)}
+                            minDate={new Date(currentYear - 2, 0, 1)} 
+                            maxDate={new Date(currentYear, 11, 31)}
                             months={2}
                             direction="horizontal"
                             rangeColors={["#4CAF50"]}
