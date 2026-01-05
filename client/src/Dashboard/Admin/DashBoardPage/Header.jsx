@@ -6,13 +6,15 @@ import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
 
 const Header = () => {
-    const [dateRange, setDateRange] = useState([
-        {
-            startDate: new Date(2024, 0, 1), // Default start date
-            endDate: new Date(2024, 4, 31),  // Default end date
-            key: 'selection'
-        }
-    ]);
+const currentYear = new Date().getFullYear();
+
+const [dateRange, setDateRange] = useState([
+    {
+        startDate: new Date(currentYear, 0, 1), // বছরের প্রথম দিন (জানুয়ারি ১)
+        endDate: new Date(currentYear, 11, 31), // বছরের শেষ দিন (ডিসেম্বর ৩১)
+        key: 'selection'
+    }
+]);
     const [showPicker, setShowPicker] = useState(false);
 
     const handleDateChange = (item) => {

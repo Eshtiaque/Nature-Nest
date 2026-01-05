@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { CheckCircle } from 'lucide-react';
+import { FaCheckCircle } from 'react-icons/fa';
 
 const PaymentSuccess = () => {
     const { tranId } = useParams();
@@ -9,7 +9,7 @@ const PaymentSuccess = () => {
         <div className=" flex items-center justify-center  p-4 lg:mt-20 z-10 relative">
             <div className="max-w-md w-full bg-white rounded-3xl shadow-xl p-8 text-center border border-green-100">
                 <div className="flex justify-center mb-6">
-                    <CheckCircle className="w-20 h-20 text-green-500" />
+                    <FaCheckCircle className="w-20 h-20 text-green-500" />
                 </div>
                 
                 <h2 className="text-3xl font-bold text-gray-800 mb-2">Order Confirmed!</h2>

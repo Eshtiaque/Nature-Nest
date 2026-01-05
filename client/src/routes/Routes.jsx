@@ -29,6 +29,7 @@ import Favorites from '../Dashboard/Users/Favorites/Favorites'
 import AiImage from '../Components/AI image/AiImage'
 import { path } from 'framer-motion/client'
 import PaymentSuccess from '../Components/OrderSection/PaymentSuccess'
+import PaymentFail from '../Components/OrderSection/PaymentFail'
 
 export const router = createBrowserRouter([
   {
@@ -75,10 +76,11 @@ export const router = createBrowserRouter([
       {
         path: '/payment/success/:tranId',
         element: <PaymentSuccess />
-      }
-      
-
-
+      },
+      {
+        path: '/payment/fail', 
+        element: <PaymentFail />
+      },
     ]
   },
   {

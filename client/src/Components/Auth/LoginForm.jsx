@@ -47,36 +47,41 @@ const handleGoogleSignIn = async () => {
       const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;
       
-      console.log('Google User:', user);
+      console.log('Google User Logged In:', user.email);
 
-      // ২. ডাটাবেজে সেভ করার জন্য অবজেক্ট তৈরি
+      // ২. ডাটাবেজে সেভ করার জন্য অবজেক্ট
       const userInfo = {
         name: user.displayName,
         email: user.email,
         image: user.photoURL,
-        role: 'customer', // ডিফল্ট রোল
+        role: 'customer',
       };
 
-      // ৩. ব্যাকএন্ডে ডাটা পাঠানো (যাতে ডাটাবেজে ইউজার তৈরি হয়)
-      // আপনার অরিজিনাল রেন্ডার লিঙ্ক ব্যবহার করা হয়েছে
-      const response = await fetch('https://nature-nest-backend.onrender.com/api/v1/users', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(userInfo),
-      });
+      // ৩. ব্যাকএন্ডে ডাটা পাঠানো
+      try {
+const response = await fetch('https://nature-nest-backend.onrender.com/api/v1/users/create-customer', {        
+    method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(userInfo),
+        });
 
-      const data = await response.json();
-
-      if (data.success) {
-        toast.success('Google Sign-In & DB Sync successful!');
-      } else {
-        // যদি ইউজার আগে থেকেই থাকে, তাও সাকসেস দেখাবে
-        console.log('User already exists in DB or updated');
+        // চেক করুন রেসপন্স কি JSON নাকি অন্য কিছু
+        const contentType = response.headers.get("content-type");
+        if (contentType && contentType.indexOf("application/json") !== -1) {
+          const data = await response.json();
+          console.log('DB Sync Success:', data);
+          toast.success('Login & Sync successful!');
+        } else {
+          // যদি HTML রেসপন্স আসে (যেমন ৪ইউজার ৪ পেজ)
+          console.error('Server returned non-JSON response. Check your Backend Route.');
+        }
+      } catch (dbError) {
+        console.error('Database sync failed, but Firebase login ok:', dbError);
       }
 
-      // ৪. ইউআই আপডেট ও রিডাইরেক্ট
+      // ৪. ইউআই আপডেট ও রিডাইরেক্ট (এটি ট্রাই ব্লকের ভেতরেই রাখুন যাতে এরর হলেও সে চলে যায়)
       onClose();  
       navigate('/'); 
       
