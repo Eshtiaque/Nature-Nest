@@ -130,23 +130,54 @@ const createAdminIntoDB = async (password: string, payload: TAdmin) => {
 };
 
 
-const updateUserInDB = async (email: string, payload: Partial<TCustomer>) => {
-  const updateData: Partial<TCustomer> = {};
-  
+// ১. আপডেটের জন্য একটি স্পেসিফিক ইন্টারফেস তৈরি করুন
+interface TUserProfileUpdate {
+  name?: string;
+  phone?: string | number;
+  image?: string;
+}
+
+const updateUserInDB = async (email: string, payload: TUserProfileUpdate) => {
+  const cleanEmail = email.trim();
+
+  // ২. টাইপ অনুযায়ী ডাটা প্রসেস করা
+  const updateData: TUserProfileUpdate = {};
   if (payload.name) updateData.name = payload.name;
-  
   if (payload.phone) updateData.phone = Number(payload.phone);
-  
   if (payload.image) updateData.image = payload.image;
 
-  const result = await Customer.findOneAndUpdate(
-    { email: { $regex: new RegExp(`^${email.trim()}$`, 'i') } }, 
-    { $set: updateData },
-    { 
-      new: true, 
-      runValidators: true 
-    }
-  );
+  // ৩. ইউজার খোঁজা
+  const user = await User.findOne({ 
+    email: { $regex: new RegExp(`^${cleanEmail}$`, 'i') } 
+  });
+
+  if (!user) {
+    // গুগল ইউজারের জন্য কাস্টমার প্রোফাইল তৈরি (Upsert)
+    return await Customer.findOneAndUpdate(
+      { email: { $regex: new RegExp(`^${cleanEmail}$`, 'i') } },
+      { 
+        $set: updateData, 
+        $setOnInsert: { email: cleanEmail.toLowerCase(), role: 'customer' } 
+      },
+      { new: true, upsert: true, runValidators: true }
+    );
+  }
+
+  // ৪. রোল অনুযায়ী সঠিক কালেকশনে আপডেট করা
+  let result;
+  if (user.role === 'admin') {
+    result = await Admin.findOneAndUpdate(
+      { user: user._id },
+      { $set: updateData },
+      { new: true, runValidators: true, upsert: true }
+    );
+  } else {
+    result = await Customer.findOneAndUpdate(
+      { user: user._id },
+      { $set: updateData },
+      { new: true, runValidators: true, upsert: true }
+    );
+  }
 
   return result;
 };

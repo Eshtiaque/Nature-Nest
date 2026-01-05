@@ -41,19 +41,50 @@ const LoginForm = ({ onSwitchToSignup, onClose }) => {
       });
   };
 
-  // Handle Google sign-in
-  const handleGoogleSignIn = async () => {
+const handleGoogleSignIn = async () => {
     try {
+      // ১. ফায়ারবেজ পপআপ দিয়ে লগইন
       const result = await signInWithPopup(auth, googleProvider);
-      console.log('Google Sign-In successful:', result.user);
-      toast.success('Google Sign-In successful!');
-      onClose();  // Close the modal and redirect
-      navigate('/'); // Redirect to the home page
+      const user = result.user;
+      
+      console.log('Google User:', user);
+
+      // ২. ডাটাবেজে সেভ করার জন্য অবজেক্ট তৈরি
+      const userInfo = {
+        name: user.displayName,
+        email: user.email,
+        image: user.photoURL,
+        role: 'customer', // ডিফল্ট রোল
+      };
+
+      // ৩. ব্যাকএন্ডে ডাটা পাঠানো (যাতে ডাটাবেজে ইউজার তৈরি হয়)
+      // আপনার অরিজিনাল রেন্ডার লিঙ্ক ব্যবহার করা হয়েছে
+      const response = await fetch('https://nature-nest-backend.onrender.com/api/v1/users', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(userInfo),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        toast.success('Google Sign-In & DB Sync successful!');
+      } else {
+        // যদি ইউজার আগে থেকেই থাকে, তাও সাকসেস দেখাবে
+        console.log('User already exists in DB or updated');
+      }
+
+      // ৪. ইউআই আপডেট ও রিডাইরেক্ট
+      onClose();  
+      navigate('/'); 
+      
     } catch (error) {
       console.error('Google Sign-In error:', error.message);
       toast.error('Google Sign-In failed: ' + error.message);
     }
-  };
+};
 
   // Show password toggle
   const [showPassword, setShowPassword] = useState(false);
