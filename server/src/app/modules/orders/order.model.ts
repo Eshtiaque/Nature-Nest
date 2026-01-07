@@ -52,9 +52,20 @@ const orderSchema = new Schema<Order>({
     type: Number,
     required: [true, 'Total price is required'],
   },
+  
+deliveryCharge: {
+        type: Number,
+        required: [true, 'Delivery charge is required'],
+        default: 100
+    },
+  paymentMethod: {
+    type: String,
+    enum: ['cod', 'online'],
+    required: [true, 'Payment method is required'],
+  },
   tran_id: {
     type: String,
-    required: [true, 'Transaction ID is required'],
+    required: false,
   },
 
   // ৪. স্ট্যাটাস ম্যানেজমেন্ট

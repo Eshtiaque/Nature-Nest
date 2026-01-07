@@ -11,6 +11,7 @@ import { ReviewRoutes } from "../app/modules/Review/Review.route";
 
 import { classifyDiseaseController } from '../app/controller/MLController'; 
 import { PaymentRoutes } from "../app/modules/Payment/payment.route";
+import { DeliverySettingRoutes } from "../app/modules/Settings/deliverySetting.route";
 
 
 const router = Router();
@@ -60,7 +61,11 @@ const moduleRoutes = [
     {
         path: '/payment',
         route: PaymentRoutes
-    }
+    },
+    {
+    path: '/delivery-settings', 
+    route: DeliverySettingRoutes,
+  },
 
 ]
 

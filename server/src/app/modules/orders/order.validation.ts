@@ -43,6 +43,7 @@ const orderValidationSchema = z.object({
 
     // ৩. মোট টাকার হিসাব
     totalPrice: z.number().min(1, { message: 'Total price must be at least 1' }),
+    paymentMethod: z.enum(['cod', 'online']),
 
     // ৪. সার্ভার সাইড ফিল্ড (অপশনাল)
     tran_id: z.string().optional(),

@@ -1,10 +1,22 @@
 import { Product } from '../Product/Product.model';
+import { DeliverySetting } from '../Settings/deliverySetting.model';
 import { Order } from './order.interface';
 import { OrderModel } from './order.model';
 
 
 const createOrderIntoDB = async (orderData: Order) => {
   let calculatedTotalPrice = 0; 
+
+  // ১. পরিবর্তন: ডাটাবেজ থেকে ডেলিভারি সেটিংস নিয়ে আসা
+  const settings = await DeliverySetting.findOne();
+  if (!settings) {
+    throw new Error("Delivery settings not found in database!");
+  }
+
+  // ২. পরিবর্তন: এড্রেস চেক করে ডেলিভারি চার্জ নির্ধারণ করা
+  // চেক করছি ইউজারের এড্রেসে অ্যাডমিনের সেট করা জেলার নাম (যেমন: Dhaka) আছে কি না
+  const isInside = orderData.address.toLowerCase().includes(settings.insideDistrictName.toLowerCase());
+  const currentDeliveryCharge = isInside ? settings.insideDistrictPrice : settings.outsideDistrictPrice;
 
   for (const item of orderData.products) {
     const product = await Product.findById(item.productId);
@@ -17,11 +29,10 @@ const createOrderIntoDB = async (orderData: Order) => {
       throw new Error(`Product '${product.name}' is unavailable or out of stock!`);
     }
 
-    // *** ম্যাজিক এখানে: ডাটাবেজ থেকে আসল দাম এবং নাম সেট করা হচ্ছে ***
+    // ডাটাবেজ থেকে আসল দাম এবং নাম সেট করা
     item.price = product.price; 
     item.productName = product.name;
 
-    // মোট দামের সাথে এই আইটেমের দাম যোগ করা
     calculatedTotalPrice += item.price * item.quantity;
 
     // স্টক কমানো
@@ -32,10 +43,14 @@ const createOrderIntoDB = async (orderData: Order) => {
     });
   }
 
-  // অর্ডারের ফাইনাল totalPrice সেট করে দেওয়া
-  orderData.totalPrice = calculatedTotalPrice;
+  // ৩. পরিবর্তন: ডাইনামিক চার্জ যোগ করে ফাইনাল প্রাইস সেট করা
+  orderData.deliveryCharge = currentDeliveryCharge; 
+  orderData.totalPrice = calculatedTotalPrice + currentDeliveryCharge;
 
-  // এখন ডাটাবেজে সেভ করা
+  console.log("Calculated Subtotal:", calculatedTotalPrice);
+  console.log("Applied Delivery Charge:", currentDeliveryCharge);
+  console.log("Final Grand Total:", orderData.totalPrice);
+
   const result = await OrderModel.create(orderData);
   return result;
 };

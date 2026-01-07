@@ -21,7 +21,9 @@ export type Order = {
   
   // ৩. পেমেন্ট ও ক্যালকুলেশন
   totalPrice: number;     // সব প্রোডাক্টের মোট দাম
-  tran_id: string;        // SSLCommerz ট্রানজেকশন আইডি
+  tran_id?: string; // এখানে '?' দিন কারণ COD-তে শুরুতে এটি থাকে না
+  paymentMethod: 'cod' | 'online';        // SSLCommerz ট্রানজেকশন আইডি
+  deliveryCharge: number;
   
   // ৪. স্ট্যাটাস ম্যানেজমেন্ট
   paymentStatus: 'pending' | 'paid' | 'failed' | 'cancelled';

@@ -52,7 +52,7 @@ const AdminLinks = () => {
               <FaDollarSign />
               <span className="ml-2">Inventory</span>
             </NavLink>
-            {/* <NavLink
+            <NavLink
               to="/dashboard/settings"
               className={({ isActive }) =>
                 `flex flex-row items-center p-3 nav 
@@ -61,7 +61,7 @@ const AdminLinks = () => {
             >
               <FaCog />
               <span className="ml-2">Settings</span>
-            </NavLink> */}
+            </NavLink>
           </div>
         )}
       </div>
