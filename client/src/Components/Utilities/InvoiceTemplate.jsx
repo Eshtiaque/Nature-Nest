@@ -155,7 +155,7 @@ const InvoiceTemplate = forwardRef(({ order }, ref) => {
                     <p className="text-sm font-black italic bg-gradient-to-r from-emerald-700 via-yellow-500 to-green-600 bg-clip-text text-transparent tracking-widest uppercase">
                         Thank you for choosing NatureNest!
                     </p>
-                    <p className="text-[9px] text-slate-400 mt-1 italic font-medium uppercase tracking-widest font-bold">www.naturenest.com • © 2026 NatureNest BD</p>
+                    <p className="text-[9px] text-slate-400 mt-1 italic font-medium uppercase tracking-widest">www.naturenest.com • © 2026 NatureNest BD</p>
                 </div>
             </div>
         </div>
