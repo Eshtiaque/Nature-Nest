@@ -228,9 +228,65 @@ const getSingleOrder = catchAsync(async (req, res) => {
     });
 });
 
+
+const updateOrderStatus = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const result = await OrderServices.updateOrderStatusIntoDB(id, req.body);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: 'Order status updated successfully!',
+    data: result,
+  });
+});
+
+const removeItem = catchAsync(async (req, res) => {
+  const { orderId } = req.params;
+  const { productId } = req.body; // productId sent from frontend
+
+  const result = await OrderServices.removeItemFromOrderInDB(orderId, productId);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: 'Item removed and total price updated successfully!',
+    data: result,
+  });
+});
+
+
+export const pushToCourier = catchAsync(async (req, res) => {
+    const { orderId } = req.params;
+    
+    // সার্ভিস কল করা হচ্ছে যা এখন স্ট্যাটাসও আপডেট করবে
+    const result = await OrderServices.sendToSteadfast(orderId);
+
+    sendResponse(res, {
+        statusCode: StatusCodes.OK,
+        success: true,
+        message: 'Order successfully pushed to courier and marked as shipped!',
+        data: result,
+    });
+});
+
+const steadfastWebhook = catchAsync(async (req, res) => {
+    await OrderServices.handleSteadfastWebhook(req.body);
+
+    res.status(200).json({
+        success: true,
+        message: 'Status synchronized successfully',
+    });
+});
+
+
 export const OrderControllers = {
     createOrder,
     getAllOrders,
     getSingleOrder,
     getOrdersByEmail,
+    updateOrderStatus,
+    removeItem,
+    pushToCourier,
+    steadfastWebhook
 };

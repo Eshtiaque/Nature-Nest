@@ -15,6 +15,8 @@ export type Order = {
   phone: string;
   address: string;
 
+  trackingCode?: string;
+
   // ২. প্রোডাক্টের তথ্য (এখন এটি একটি অ্যারে)
   // যদি ১টি গাছ কিনে তবে অ্যারেতে ১টি অবজেক্ট থাকবে, আর কার্ট থেকে কিনলে অনেকগুলো
   products: TOrderProduct[]; 
@@ -29,3 +31,24 @@ export type Order = {
   paymentStatus: 'pending' | 'paid' | 'failed' | 'cancelled';
   orderStatus: 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled';
 };
+
+export interface TSteadfastWebhookPayload {
+  order_id: string;        
+  status: string;          
+  tracking_code: string;   
+  recipient_phone: string;
+  cod_amount: number;
+}
+
+export interface TSteadfastResponse {
+  status: number;
+  consignment: {
+    consignment_id: number;
+  };
+  errors?: string;
+}
+
+export interface TSteadfastErrorBody {
+  message?: string;
+  errors?: string;
+}

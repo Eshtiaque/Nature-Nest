@@ -67,7 +67,10 @@ deliveryCharge: {
     type: String,
     required: false,
   },
-
+  trackingCode: {
+    type: String,
+    default: '', 
+  },
   // ৪. স্ট্যাটাস ম্যানেজমেন্ট
   paymentStatus: {
     type: String,
@@ -80,7 +83,7 @@ deliveryCharge: {
   orderStatus: {
     type: String,
     enum: {
-      values: ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'],
+      values: ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned', 'on-hold'],
       message: '{VALUE} is not a valid order status',
     },
     default: 'pending',
@@ -89,5 +92,7 @@ deliveryCharge: {
 {
   timestamps: true, 
 });
+
+
 
 export const OrderModel = model<Order>('Order', orderSchema);

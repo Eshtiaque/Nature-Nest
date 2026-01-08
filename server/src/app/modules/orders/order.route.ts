@@ -3,16 +3,21 @@ import { OrderControllers } from './order.controller';
 
 const router = express.Router();
 
-// ১. নতুন অর্ডার তৈরি এবং পেমেন্ট ইনিশিয়ালাইজ করা
+// ১. POST রাউটগুলো (সবার আগে)
+router.post('/steadfast-webhook', OrderControllers.steadfastWebhook);
 router.post('/create-order', OrderControllers.createOrder); 
 
-// ২. সব অর্ডার দেখার জন্য (অ্যাডমিন প্যানেলের জন্য)
+// ২. সাধারণ GET রাউট
 router.get('/', OrderControllers.getAllOrders);
-
-// ৩. একটি নির্দিষ্ট ইমেইল দিয়ে সব অর্ডার খোঁজা (ইউজার প্রোফাইলের জন্য - নতুন)
 router.get('/my-orders/:email', OrderControllers.getOrdersByEmail); 
 
-// ৪. নির্দিষ্ট আইডি দিয়ে একটি অর্ডার দেখা
-router.get('/:orderId', OrderControllers.getSingleOrder);
+// ৩. ডাইনামিক আইডি (ID) ওয়ালা রাউটগুলো সবার শেষে
+// খেয়াল করুন: এখানে /:orderId সবার শেষে রাখা হয়েছে
+router.patch('/remove-item/:orderId', OrderControllers.removeItem);
+router.patch('/push-to-steadfast/:orderId', OrderControllers.pushToCourier);
+router.patch('/update-status/:id', OrderControllers.updateOrderStatus);
+
+router.get('/:orderId', OrderControllers.getSingleOrder); 
+
 
 export const OrderRoute = router;
