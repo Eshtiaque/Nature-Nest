@@ -541,7 +541,7 @@ const OrderDashboard = () => {
             )}
 
             {/* Invoice Template for Printing */}
-            <div style={{ display: '' }}>
+            <div style={{ display: 'none' }}>
                 <InvoiceTemplate ref={contentRef} order={printData} />
             </div>
 

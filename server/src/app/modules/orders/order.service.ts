@@ -1,9 +1,9 @@
 import { Types } from 'mongoose';
 import { Product } from '../Product/Product.model';
 import { DeliverySetting } from '../Settings/deliverySetting.model';
-import { Order, TOrderProduct, TSteadfastErrorBody, TSteadfastResponse, TSteadfastWebhookPayload } from './order.interface';
+import { Order, TOrderProduct, TSteadfastWebhookPayload } from './order.interface';
 import { OrderModel } from './order.model';
-import axios from 'axios';
+import config from '../../config';
 
 
 const createOrderIntoDB = async (orderData: Order) => {
@@ -148,11 +148,12 @@ const removeItemFromOrderInDB = async (orderId: string, productId: string) => {
         totalPrice: -deductionAmount 
       }
     },
-    { new: true } // আপডেট হওয়া লেটেস্ট ডাটা রিটার্ন করবে
+    { new: true }
   ).populate('products.productId', 'name images');
 
   return result;
 };
+
 
 const sendToSteadfast = async (orderId: string) => {
   if (!orderId || orderId.length !== 24) throw new Error('Invalid Order ID format!');
@@ -160,87 +161,75 @@ const sendToSteadfast = async (orderId: string) => {
   if (!order) throw new Error('Order not found!');
 
   const cashToCollect = order.paymentStatus?.toLowerCase() === 'paid' ? 0 : order.totalPrice;
+  
   const payload = {
-    invoice: order.tran_id,
-    recipient_name: order.name,
-    recipient_phone: order.phone,
-    recipient_address: order.address,
-    cod_amount: cashToCollect,
-    note: "Handle with care - NatureNest"
+    invoice: `NN${Date.now().toString().slice(-8)}`, 
+    recipient_name: order.name.trim().substring(0, 100),
+    recipient_phone: order.phone.replace(/\D/g, '').slice(-11), 
+    recipient_address: order.address.trim().substring(0, 250).replace(/,+/g, ','), 
+    cod_amount: Math.trunc(Number(cashToCollect)), 
+    note: "NatureNest Order"
   };
 
-  const isLive = process.env.STEADFAST_LIVE === 'true';
-  let consignmentId: string = ""; 
+  const { isLive, apiKey, secretKey, baseUrl } = config.steadfast;
+
+  console.log("🛠️ Config Check:", { isLive, keyLength: apiKey?.length, url: baseUrl });
+
+  let finalTrackingCode: string = ""; 
 
   if (isLive) {
     try {
-      const config = {
+      const response = await fetch(`${baseUrl}/create_order`, {
+        method: 'POST',
         headers: {
-    'Api-Key': process.env.STEADFAST_API_KEY?.trim() as string, 
-    'Secret-Key': process.env.STEADFAST_SECRET_KEY?.trim() as string,
-    'Content-Type': 'application/json',
-    'Accept': 'application/json'
-  }
-      };
+          'Api-Key': apiKey as string,
+          'Secret-Key': secretKey as string,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
 
-      console.log("Sending Payload:", payload);
-console.log("API Key:", process.env.STEADFAST_API_KEY);
-console.log("secret Key:", process.env.STEADFAST_SECRET_KEY);
+      const responseText = await response.text();
+      let data;
+      
+      try {
+        data = JSON.parse(responseText);
+      } catch (e) {
+        console.error("❌ API returned non-JSON response:", responseText);
+        throw new Error("Courier API returned an invalid format. Check console.");
+      }
 
-      const response = await axios.post<TSteadfastResponse>(
-        'https://portal.steadfast.com.bd/api/v1/create_order',
-        payload,
-        config
-      );
-
-      if (response.data.status === 200) {
-        consignmentId = response.data.consignment.consignment_id.toString();
+      if (data && data.status === 200) {
+        finalTrackingCode = data.consignment.tracking_code;
       } else {
-        throw new Error(response.data.errors || "Steadfast API rejected the order.");
+        console.error("❌ Steadfast Reject Message:", data);
+        throw new Error(data.message || data.errors || "Validation Failed");
       }
-    } catch (error: unknown) {
-      let errorMessage = "Steadfast connection failed.";
-
-      // ১. 'any' ছাড়া অবজেক্ট চেক করা (Type Guard)
-      if (typeof error === 'object' && error !== null) {
-        // আমরা এখানে একটি 'Inline Type' ডিফাইন করছি যাতে 'any' লিখতে না হয়
-        const err = error as { 
-          response?: { data?: TSteadfastErrorBody }; 
-          message?: string 
-        };
-
-        if (err.response?.data) {
-          errorMessage = err.response.data.message || err.response.data.errors || err.message || errorMessage;
-        } else if (err.message) {
-          errorMessage = err.message;
-        }
-      } 
-      // ২. সাধারণ Error ইনস্ট্যান্স চেক
-      else if (error instanceof Error) {
-        errorMessage = error.message;
-      }
-
-      console.error("Final Error Message:", errorMessage);
-      throw new Error(errorMessage);
+    } 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    catch (error: any) {
+      console.error("❌ Critical Live Error:", error.message);
+      throw new Error(error.message);
     }
   } else {
-    consignmentId = `DUMMY-${Math.floor(100000 + Math.random() * 900000)}`;
+    finalTrackingCode = `DUMMY-${Math.floor(100000 + Math.random() * 900000)}`;
+    console.log("🛠️ Running in DUMMY mode.");
   }
 
   const updatedOrder = await OrderModel.findByIdAndUpdate(
     orderId,
-    { orderStatus: 'shipped', trackingCode: consignmentId },
+    { orderStatus: 'shipped', trackingCode: finalTrackingCode },
     { new: true }
   );
 
-  return {
-    success: true,
-    message: isLive ? "Order pushed to Steadfast (Live)" : "Order marked as Shipped (Dummy)",
-    trackingCode: consignmentId,
-    data: updatedOrder
+  return { 
+    success: true, 
+    trackingCode: finalTrackingCode, 
+    data: updatedOrder,
+    isDummy: !isLive
   };
 };
-
 const handleSteadfastWebhook = async (payload: TSteadfastWebhookPayload) => {
     const { order_id, status, tracking_code } = payload; 
 
