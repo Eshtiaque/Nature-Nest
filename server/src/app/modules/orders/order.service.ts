@@ -118,14 +118,11 @@ const updateOrderStatusIntoDB = async (id: string, payload: { orderStatus: strin
 };
 
 const removeItemFromOrderInDB = async (orderId: string, productId: string) => {
- 
   const order = await OrderModel.findById(orderId);
-  
   if (!order) {
     throw new Error('Order not found!');
   }
 
- 
   const itemToRemove = (order.products as TOrderProduct[]).find(
     (item) => item.productId.toString() === productId
   );
@@ -134,26 +131,31 @@ const removeItemFromOrderInDB = async (orderId: string, productId: string) => {
     throw new Error('This product is not part of the order!');
   }
 
-  // ৩. কত টাকা মাইনাস হবে তার হিসাব (দাম * পরিমাণ)
+  await Product.findByIdAndUpdate(productId, {
+    $inc: { quantity: itemToRemove.quantity },
+    $set: { status: 'active' } 
+  });
+
+  
   const deductionAmount = itemToRemove.price * itemToRemove.quantity;
 
-  // ৪. ডাটাবেজ আপডেট: $pull দিয়ে প্রোডাক্ট সরানো এবং $inc দিয়ে টোটাল প্রাইস কমানো
-  const result = await OrderModel.findByIdAndUpdate(
+  const updatedOrder = await OrderModel.findByIdAndUpdate(
     orderId,
     {
-      $pull: { 
-        products: { productId: new Types.ObjectId(productId) } 
-      },
-      $inc: { 
-        totalPrice: -deductionAmount 
-      }
+      $pull: { products: { productId: new Types.ObjectId(productId) } },
+      $inc: { totalPrice: -deductionAmount }
     },
     { new: true }
   ).populate('products.productId', 'name images');
 
-  return result;
-};
+  if (!updatedOrder || updatedOrder.products.length === 0) {
+    await OrderModel.findByIdAndDelete(orderId);
+    console.log(`🗑️ Order ${orderId} deleted because it became empty.`);
+    return { orderDeleted: true, data: null };
+  }
 
+  return { orderDeleted: false, data: updatedOrder };
+};
 
 const sendToSteadfast = async (orderId: string) => {
   if (!orderId || orderId.length !== 24) throw new Error('Invalid Order ID format!');

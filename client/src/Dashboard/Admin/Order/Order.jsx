@@ -79,27 +79,44 @@ const OrderDashboard = () => {
     const cancelledCount = orders.filter(o => o.orderStatus === 'cancelled').length;
 
     // ২. ফিল্টারিং এবং সর্টিং লজিক
-    const filteredOrders = orders
-        .filter(order => {
-            const search = searchTerm.toLowerCase();
-            const matchesSearch =
-                order.tran_id?.toLowerCase().includes(search) ||
-                order.name?.toLowerCase().includes(search) ||
-                order.phone?.includes(search);
+// ২. ফিল্টারিং এবং সর্টিং লজিক (Updated for safety)
+const filteredOrders = orders
+    .filter(order => {
+        if (!order) return false; // সেফটি গার্ড
 
-            const matchesStatus = statusFilter === "all" || order.orderStatus === statusFilter;
-            const matchesPayment = paymentFilter === "all" || order.paymentStatus?.toLowerCase() === paymentFilter;
+        const search = searchTerm.toLowerCase();
+        const matchesSearch =
+            order.tran_id?.toLowerCase().includes(search) ||
+            order.name?.toLowerCase().includes(search) ||
+            order.phone?.includes(search);
 
-            const matchesMinPrice = minPrice === "" || order.totalPrice >= Number(minPrice);
-            const matchesMaxPrice = maxPrice === "" || order.totalPrice <= Number(maxPrice);
+        const matchesStatus = statusFilter === "all" || order.orderStatus === statusFilter;
+        // Optional chaining (?.) ব্যবহার করা হয়েছে
+        const matchesPayment = paymentFilter === "all" || order.paymentStatus?.toLowerCase() === paymentFilter;
 
-            const orderDate = new Date(order.createdAt).toISOString().split('T')[0];
-            const matchesStartDate = startDate === "" || orderDate >= startDate;
-            const matchesEndDate = endDate === "" || orderDate <= endDate;
+        const matchesMinPrice = minPrice === "" || order.totalPrice >= Number(minPrice);
+        const matchesMaxPrice = maxPrice === "" || order.totalPrice <= Number(maxPrice);
 
-            return matchesSearch && matchesStatus && matchesPayment && matchesMinPrice && matchesMaxPrice && matchesStartDate && matchesEndDate;
-        })
-        .sort((a, b) => {
+        // সেফ ডেট চেক
+        let matchesDate = true;
+        if (startDate !== "" || endDate !== "") {
+            if (!order.createdAt) {
+                matchesDate = false;
+            } else {
+                const dateObj = new Date(order.createdAt);
+                if (isNaN(dateObj.getTime())) {
+                    matchesDate = false;
+                } else {
+                    const orderDate = dateObj.toISOString().split('T')[0];
+                    const matchesStartDate = startDate === "" || orderDate >= startDate;
+                    const matchesEndDate = endDate === "" || orderDate <= endDate;
+                    matchesDate = matchesStartDate && matchesEndDate;
+                }
+            }
+        }
+
+        return matchesSearch && matchesStatus && matchesPayment && matchesMinPrice && matchesMaxPrice && matchesDate;
+    }).sort((a, b) => {
             // ডাইনামিক সর্টিং লজিক (Newest vs Oldest)
             const dateA = new Date(a[sortConfig.key]).getTime();
             const dateB = new Date(b[sortConfig.key]).getTime();
@@ -203,42 +220,52 @@ const OrderDashboard = () => {
     };
 
 
-    const confirmDelete = async () => {
-        if (!pendingItem) return;
-        const { orderId, productId } = pendingItem;
+const confirmDelete = async () => {
+    if (!pendingItem) return;
+    const { orderId, productId } = pendingItem;
 
-        try {
-            const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/orders/remove-item/${orderId}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ productId })
-            });
+    try {
+        const response = await fetch(`https://nature-nest-backend.onrender.com/api/v1/orders/remove-item/${orderId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productId })
+        });
 
-            const data = await response.json();
+        const result = await response.json();
 
-            if (data.success) {
-                toast.success("Item removed and price updated!");
+        if (result.success) {
+            // আপনার ব্যাকএন্ড যদি ডাটা এভাবে পাঠায়: result.data = { orderDeleted: false, data: updatedOrder }
+            const serverResponse = result.data; 
 
-
-                setOrders(prevOrders =>
-                    prevOrders.map(o => o._id === orderId ? data.data : o)
+            if (serverResponse.orderDeleted) {
+                toast.success("Order deleted as it had no items left!");
+                setOrders(prev => prev.filter(o => o._id !== orderId)); 
+                setSelectedOrder(null); // পুরো অর্ডার হাওয়া, তাই মডাল বন্ধ
+            } 
+            else {
+                const updatedOrder = serverResponse.data; // এটিই নতুন ডাটাবেজ অবজেক্ট
+                
+                toast.success("Item removed successfully!");
+                
+                // ১. মেইন লিস্ট আপডেট (রিলোড ছাড়াই টেবিল ঠিক হবে)
+                setOrders(prev => 
+                    prev.map(order => order._id === orderId ? updatedOrder : order)
                 );
 
-
-                setSelectedOrder(data.data);
-
-                // ৩. কনফার্মেশন মোডাল বন্ধ এবং ক্লিনিং
-                setShowDeleteConfirm(false);
-                setPendingItem(null);
-            } else {
-                toast.error(data.message || "Failed to remove item");
+                // ২. মডাল আপডেট (যাতে মডাল খালি না হয়ে যায়)
+                setSelectedOrder(updatedOrder); 
             }
-        } catch (error) {
-            console.error("Delete Error:", error);
-            toast.error("Network error, please try again");
-        }
-    };
 
+            setShowDeleteConfirm(false);
+            setPendingItem(null);
+        } else {
+            toast.error(result.message || "Failed to remove item");
+        }
+    } catch (error) {
+        console.error("Delete Error:", error);
+        toast.error("Network error! Please check console.");
+    }
+};
     return (
         <div className="p-4  min-h-screen">
             <div className='flex justify-between items-center'>
