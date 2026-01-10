@@ -1,63 +1,138 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Types } from 'mongoose';
 import { Product } from '../Product/Product.model';
 import { DeliverySetting } from '../Settings/deliverySetting.model';
 import { Order, TOrderProduct, TSteadfastWebhookPayload } from './order.interface';
 import { OrderModel } from './order.model';
 import config from '../../config';
+import { NotificationServices } from '../Notification/notification.service';
 
 
-const createOrderIntoDB = async (orderData: Order) => {
-  let calculatedTotalPrice = 0; 
+// const createOrderIntoDB = async (orderData: Order) => {
+//   let calculatedTotalPrice = 0; 
 
-  // ১. পরিবর্তন: ডাটাবেজ থেকে ডেলিভারি সেটিংস নিয়ে আসা
-  const settings = await DeliverySetting.findOne();
-  if (!settings) {
-    throw new Error("Delivery settings not found in database!");
-  }
+//   // ১. পরিবর্তন: ডাটাবেজ থেকে ডেলিভারি সেটিংস নিয়ে আসা
+//   const settings = await DeliverySetting.findOne();
+//   if (!settings) {
+//     throw new Error("Delivery settings not found in database!");
+//   }
 
-  // ২. পরিবর্তন: এড্রেস চেক করে ডেলিভারি চার্জ নির্ধারণ করা
-  // চেক করছি ইউজারের এড্রেসে অ্যাডমিনের সেট করা জেলার নাম (যেমন: Dhaka) আছে কি না
-  const isInside = orderData.address.toLowerCase().includes(settings.insideDistrictName.toLowerCase());
-  const currentDeliveryCharge = isInside ? settings.insideDistrictPrice : settings.outsideDistrictPrice;
+//   // ২. পরিবর্তন: এড্রেস চেক করে ডেলিভারি চার্জ নির্ধারণ করা
+//   // চেক করছি ইউজারের এড্রেসে অ্যাডমিনের সেট করা জেলার নাম (যেমন: Dhaka) আছে কি না
+//   const isInside = orderData.address.toLowerCase().includes(settings.insideDistrictName.toLowerCase());
+//   const currentDeliveryCharge = isInside ? settings.insideDistrictPrice : settings.outsideDistrictPrice;
 
-  for (const item of orderData.products) {
-    const product = await Product.findById(item.productId);
+//   for (const item of orderData.products) {
+//     const product = await Product.findById(item.productId);
 
-    if (!product) {
-      throw new Error(`Product with ID ${item.productId} not found!`);
-    }
+//     if (!product) {
+//       throw new Error(`Product with ID ${item.productId} not found!`);
+//     }
 
-    if (product.status === 'inactive' || product.quantity < item.quantity) {
-      throw new Error(`Product '${product.name}' is unavailable or out of stock!`);
-    }
+//     if (product.status === 'inactive' || product.quantity < item.quantity) {
+//       throw new Error(`Product '${product.name}' is unavailable or out of stock!`);
+//     }
 
-    // ডাটাবেজ থেকে আসল দাম এবং নাম সেট করা
-    item.price = product.price; 
-    item.productName = product.name;
+//     // ডাটাবেজ থেকে আসল দাম এবং নাম সেট করা
+//     item.price = product.price; 
+//     item.productName = product.name;
 
-    calculatedTotalPrice += item.price * item.quantity;
+//     calculatedTotalPrice += item.price * item.quantity;
 
-    // স্টক কমানো
-    const newQuantity = product.quantity - item.quantity;
-    await Product.findByIdAndUpdate(item.productId, {
-      quantity: newQuantity,
-      status: newQuantity > 0 ? 'active' : 'inactive',
-    });
-  }
+//     // স্টক কমানো
+//     const newQuantity = product.quantity - item.quantity;
+//     await Product.findByIdAndUpdate(item.productId, {
+//       quantity: newQuantity,
+//       status: newQuantity > 0 ? 'active' : 'inactive',
+//     });
+//   }
 
-  // ৩. পরিবর্তন: ডাইনামিক চার্জ যোগ করে ফাইনাল প্রাইস সেট করা
-  orderData.deliveryCharge = currentDeliveryCharge; 
-  orderData.totalPrice = calculatedTotalPrice + currentDeliveryCharge;
+//   // ৩. পরিবর্তন: ডাইনামিক চার্জ যোগ করে ফাইনাল প্রাইস সেট করা
+//   orderData.deliveryCharge = currentDeliveryCharge; 
+//   orderData.totalPrice = calculatedTotalPrice + currentDeliveryCharge;
 
-  console.log("Calculated Subtotal:", calculatedTotalPrice);
-  console.log("Applied Delivery Charge:", currentDeliveryCharge);
-  console.log("Final Grand Total:", orderData.totalPrice);
+//   console.log("Calculated Subtotal:", calculatedTotalPrice);
+//   console.log("Applied Delivery Charge:", currentDeliveryCharge);
+//   console.log("Final Grand Total:", orderData.totalPrice);
 
-  const result = await OrderModel.create(orderData);
-  return result;
-};
+//   const result = await OrderModel.create(orderData);
+//   return result;
+// };
 
 // ২. ইমেইল দিয়ে সব অর্ডার খুঁজে বের করা
+
+// src/app/modules/order/order.service.ts
+
+// src/app/modules/orders/order.service.ts
+
+const createOrderIntoDB = async (orderData: any) => {
+  try {
+
+    let calculatedTotalPrice = 0;
+
+    // ডেলিভারি সেটিংস চেক
+    const settings = await DeliverySetting.findOne();
+    if (!settings) throw new Error("Database delivery settings not found!");
+
+    // ২. এড্রেস চেক (Safe Way)
+    const customerAddress = orderData.address || "";
+    const isInside = customerAddress.toLowerCase().includes(settings.insideDistrictName.toLowerCase());
+    const currentDeliveryCharge = isInside ? settings.insideDistrictPrice : settings.outsideDistrictPrice;
+
+    // ৩. প্রোডাক্ট লুপ
+    for (const item of orderData.products) {
+      const product = await Product.findById(item.productId);
+      if (!product) throw new Error(`Product ID: ${item.productId} not found!`);
+
+      // মঙ্গুজ ভ্যালিডেশন পাস করানোর জন্য এখানে প্রাইস সেট করা জরুরি
+      item.price = product.price; 
+      item.productName = product.name;
+      calculatedTotalPrice += item.price * item.quantity;
+
+      // স্টক আপডেট
+      const newQuantity = product.quantity - item.quantity;
+      await Product.findByIdAndUpdate(item.productId, {
+        quantity: newQuantity,
+        status: newQuantity > 0 ? 'active' : 'inactive',
+      });
+    }
+
+    // ৪. ফাইনাল ডাটা সেট
+    orderData.deliveryCharge = currentDeliveryCharge;
+    orderData.totalPrice = calculatedTotalPrice + currentDeliveryCharge;
+
+    console.log("📊 Calculation: Total Price =", orderData.totalPrice);
+
+    // ৫. ডাটাবেজে সেভ (অরিজিনাল ডাটা)
+    const result = await OrderModel.create(orderData);
+    console.log("✅ order created successfully! ID:", result._id);
+
+    // ৬. নোটিফিকেশন পাঠানো
+    if (result) {
+      try {
+        const notify = await NotificationServices.createNotification({
+          message: `🎉 New Order! Invoice: ${result.tran_id} - Total: ৳${result.totalPrice}`,
+          type: "new_order",
+          link: `/dashboard/admin/orders`,
+        });
+        console.log("🔥 notif ication sent successfully!");
+        console.log("🔥 Notification saved successfully:", notify);
+      } catch (notifyErr) {
+        console.error("⚠️  Notification Error");
+      }
+    }
+
+    return result;
+
+  } catch (error: any) {
+    // এই লগটি আপনার টার্মিনালে আসল সমস্যাটা বলে দিবে
+    console.error("❌ CRITICAL ERROR IN SERVICE:", error.message);
+    throw new Error(error.message);
+  }
+};
+
+
+
 const getAllOrdersFromDB = async (email: string): Promise<Order[] | null> => {
   const query = email ? { email: { $regex: new RegExp(email, 'i') } } : {};
   

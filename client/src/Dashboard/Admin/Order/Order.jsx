@@ -386,7 +386,7 @@ const confirmDelete = async () => {
             <div className="overflow-x-auto shadow-md border rounded-lg bg-white">
                 <table className="table-auto w-full border text-xs sm:text-sm">
                     <thead>
-                        <tr className="bg-gray-200 text-gray-700">
+                        <tr className="bg-green-100 text-black uppercase">
                             <th className="px-2 py-3 border">TXN ID</th>
                             <th className="px-2 py-3 border text-left">Customer Info</th>
                             <th className="px-2 py-3 border">Date</th>
@@ -398,7 +398,7 @@ const confirmDelete = async () => {
                             <th className="px-2 py-3 border">Print</th>
                             <th className="px-2 py-3 border">Items</th>
                             <th className="px-2 py-3 border text-gray-500">ConsignmentID</th>
-                            <th className="px-2 py-3 border text-green-600">Delivery</th>
+                            <th className="px-2 py-3 border text-green-700">Delivery</th>
                             <th className="px-2 py-3 border font-bold">Total</th>
                         </tr>
                     </thead>

@@ -87,6 +87,8 @@ import SSLCommerzPayment from 'sslcommerz-lts';
 //     }
 // });
 const createOrder = catchAsync(async (req, res) => {
+    console.log("-----------------------------------------");
+    console.log("✅ ১. কন্ট্রোলারে রিকোয়েস্ট এসেছে!", req.body);
     const orderData = req.body;
     
     // ১. পেমেন্ট মেথড অনুযায়ী ট্রানজেকশন আইডি তৈরি করা

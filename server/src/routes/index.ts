@@ -12,6 +12,7 @@ import { ReviewRoutes } from "../app/modules/Review/Review.route";
 import { classifyDiseaseController } from '../app/controller/MLController'; 
 import { PaymentRoutes } from "../app/modules/Payment/payment.route";
 import { DeliverySettingRoutes } from "../app/modules/Settings/deliverySetting.route";
+import { NotificationRoutes } from "../app/modules/Notification/notification.route";
 
 
 const router = Router();
@@ -26,7 +27,20 @@ router.post(
     classifyDiseaseController
 );
 // =======================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
+// router.get('/test-notify', async (req, res) => {
+//   try {
+//     const result = await NotificationServices.createNotification({
+//       message: "Test notification via direct API call",
+//       type: "new_order",
+//       link: "/dashboard/admin/orders"
+//     });
+//     res.json({ success: true, data: result });
+//   } catch (error: any) {
+//     res.json({ success: false, error: error.message });
+//   }
+// });
 
 const moduleRoutes = [
     {
@@ -63,10 +77,14 @@ const moduleRoutes = [
         route: PaymentRoutes
     },
     {
-    path: '/delivery-settings', 
-    route: DeliverySettingRoutes,
-  },
-
+        path: '/delivery-settings', 
+        route: DeliverySettingRoutes,
+    },
+    {
+        path: '/notifications',
+        route: NotificationRoutes
+    },
+    
 ]
 
 moduleRoutes.forEach(route => router.use(route.path, route.route))

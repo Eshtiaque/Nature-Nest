@@ -8,6 +8,8 @@ import useAuth from '../../../hooks/useAuth';
 import useAdmin from '../../../hooks/useAdmin';
 import Greeting from '../Gretttings/Greeting';
 import { toast } from 'sonner';
+import NotificationPanel from '../../../Dashboard/Admin/NotificationBell/NotificationBell';
+import { MailComposeAction } from '../../../Dashboard/Admin/NotificationBell/NatureActions';
 
 const TopNav = () => {
     const { user, logOut } = useAuth();
@@ -72,6 +74,8 @@ const TopNav = () => {
         toast.success("Logged out successfully!");
         navigate('/');
     };
+
+
 
     return (
         <div>
@@ -149,21 +153,14 @@ const TopNav = () => {
                     </div>
 
                     {/* বাকি সব আইকন ও ইউজার ইনফো আগের মতোই */}
+                   {user && (
+        <>
+          <MailComposeAction userEmail={user?.email} />
+        </>
+      )}
+             
                     {user && (
-                        <Link to="/dashboard/notifications">
-                            <button className="flex relative">
-                                <CgMail className="text-3xl lg:text-2xl text-black" />
-                                <span className="absolute -top-1 -right-1 bg-black text-white text-xs rounded-full px-1">0</span>
-                            </button>
-                        </Link>
-                    )}
-                    {user && (
-                        <Link to="/dashboard/notifications">
-                            <button className="flex relative">
-                                <MdNotificationsNone className="text-3xl lg:text-2xl text-black font-black" />
-                                <span className="absolute -top-1 -right-1 bg-black text-white text-xs rounded-full px-1">0</span>
-                            </button>
-                        </Link>
+                       <NotificationPanel />
                     )}
 
                     <div className="flex items-center gap-2 p-2 rounded-md">
