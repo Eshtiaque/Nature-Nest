@@ -1,19 +1,11 @@
 import { Request, Response } from 'express';
-import axios from 'axios';
 import fs from 'fs';
-import util from 'util';
+import { InferenceClient } from "@huggingface/inference"; 
 
+// Apnar token
+const HF_TOKEN = process.env.HF_TOKEN || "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";
 
-const HF_TOKEN = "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";
-
-const MODEL_URL = "https://api-inference.huggingface.co/models/prof-freakenstein/plantnet-disease-detection";
-
-
-// ========== Interfaces ==========
-interface HuggingFacePrediction {
-  label: string;
-  score: number;
-}
+const client = new InferenceClient(HF_TOKEN);
 
 interface ClassificationResult {
   status: 'success' | 'error';
@@ -22,36 +14,18 @@ interface ClassificationResult {
   confidence?: string;
   message?: string;
   details?: Record<string, unknown> | string;
-}
 
-if (!HF_TOKEN || !MODEL_URL) {
-  // eslint-disable-next-line no-console
-  console.error("MLController Error: HF_TOKEN or MODEL_URL missing.");
 }
 
 interface UploadedRequest extends Request {
   file?: Express.Multer.File;
 }
 
-const isAxiosErrorType = (
-  error: unknown
-): error is { isAxiosError: boolean; message: string; response?: unknown } => {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'isAxiosError' in error &&
-    (error as { isAxiosError?: boolean }).isAxiosError === true
-  );
-};
-
-// ========== controller ==========
 export const classifyDiseaseController = async (
   req: UploadedRequest,
   res: Response<ClassificationResult>
 ): Promise<void> => {
   const file = req.file;
-
-  console.log('!!!!!!!!!!! CALLING THIS URL: ', MODEL_URL); 
 
   if (!file) {
     res.status(400).json({
@@ -61,27 +35,20 @@ export const classifyDiseaseController = async (
     return;
   }
 
-  if (!HF_TOKEN || !MODEL_URL) {
-    res.status(500).json({
-      status: 'error',
-      message: 'Server configuration error for ML service.',
-    });
-    return;
-  }
-
   const imageFilePath = file.path;
 
-  try {
+try {
     const imageBuffer = fs.readFileSync(imageFilePath);
 
-    const headers = {
-      Authorization: `Bearer ${HF_TOKEN}`,
-      'Content-Type': 'application/octet-stream',
-    };
+    const mimeType = file.mimetype || 'image/jpeg'; 
+    const imageBlob = new Blob([imageBuffer], { type: mimeType }); 
 
-    const response = await axios.post<HuggingFacePrediction[]>(MODEL_URL, imageBuffer, { headers });
-
-    const results = response.data;
+    // Ebar Blob data-ta client e pathano hocche
+    const results = await client.imageClassification({
+      data: imageBlob, 
+      model: "linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification",
+      provider: "hf-inference",
+    });
     let classificationResult: ClassificationResult;
 
     if (Array.isArray(results) && results.length > 0) {
@@ -102,44 +69,28 @@ export const classifyDiseaseController = async (
       };
     }
 
+    // Kaaj sheshe temp file delete kore deya
     fs.unlinkSync(imageFilePath);
     res.status(200).json(classificationResult);
 
+  // FIX 2: error type ke unknown hisebe dhora hocche
   } catch (error: unknown) {
     if (fs.existsSync(imageFilePath)) {
       fs.unlinkSync(imageFilePath);
     }
 
-    let errorMessage = 'An unknown error occurred during classification.';
-    let details: Record<string, unknown> | string = "";
-
-    if (isAxiosErrorType(error)) {
-      errorMessage = 'Failed to get classification from Hugging Face API.';
-      if (typeof error.response === 'object' && error.response !== null) {
-        details = {
-          status: (error.response as { status?: unknown }).status,
-          data: (error.response as { data?: unknown }).data,
-        };
-      } else if (typeof error.message === 'string') {
-        details = { message: error.message };
-      }
-    } else if (
-      typeof error === 'object' &&
-      error !== null &&
-      'message' in error &&
-      typeof (error as { message?: unknown }).message === "string"
-    ) {
-      errorMessage = (error as { message: string }).message;
-      details = { message: errorMessage };
+    // Error message ber korar jonno safe check
+    let errorMessage = "An unknown error occurred during classification.";
+    if (error instanceof Error) {
+      errorMessage = error.message;
     }
 
-    // eslint-disable-next-line no-console
-    console.error("Error details:", util.inspect(details, { depth: 3 }));
+    console.error("Error details:", errorMessage);
 
     res.status(500).json({
       status: 'error',
-      message: errorMessage,
-      details,
+      message: 'Failed to get classification from Hugging Face API.',
+      details: errorMessage,
     });
   }
-};
+}
