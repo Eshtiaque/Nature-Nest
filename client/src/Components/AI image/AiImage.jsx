@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 
-const API_URL = "http://localhost:5000/api/v1/classify-disease";
+const API_URL = "https://nature-nest-backend.onrender.com/api/v1/classify-disease";
+//  http://localhost:5000
 //  https://nature-nest-backend.onrender.com/
 // https://nature-nest-backend.onrender.com
 
