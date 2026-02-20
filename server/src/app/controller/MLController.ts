@@ -3,7 +3,7 @@ import fs from 'fs';
 import { InferenceClient } from "@huggingface/inference"; 
 
 // Apnar token
-const HF_TOKEN = process.env.HF_TOKEN || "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";
+const HF_TOKEN = process.env.HF_TOKEN ;
 
 const client = new InferenceClient(HF_TOKEN);
 
